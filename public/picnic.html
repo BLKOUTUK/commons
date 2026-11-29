@@ -35,6 +35,7 @@
   .hide{display:none}
 </style>
   <script defer data-domain="commons.blkoutuk.com" src="https://analytics.blkoutuk.cloud/js/script.js"></script>
+<style>html body footer#constellation-nav{padding-bottom:calc(1.75rem + 84px + env(safe-area-inset-bottom,0px))}</style>
 </head>
 <body>
 
@@ -156,12 +157,11 @@
   </section>
 </div>
 
-<footer style="border-top:1px solid var(--line);padding:28px 24px 96px;text-align:center;transition:border-color 1s ease">
-  <p style="font-size:14px;line-height:1.6;color:var(--inkFaint);transition:color 1s ease"><span class="grotesk" style="font-weight:600;color:var(--eyebrow);letter-spacing:.04em">BLKOUT</span> — community-owned, member-governed · blkoutuk.com</p>
+<section style="border-top:1px solid var(--line);padding:28px 24px 96px;text-align:center;transition:border-color 1s ease" aria-label="Before you go">
   <p class="grotesk" style="margin-top:8px;font-size:13px;color:var(--inkFaint)">Bring what we need. Come as you are.</p>
   <p style="margin-top:14px;font-size:14px"><a href="/picnic-faq.html" style="color:var(--eyebrow);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px">The picnic briefing — the useful bits</a></p>
   <p style="margin-top:10px;font-size:14px"><a href="/sky.html" style="color:var(--eyebrow);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px">While you wait — map who holds you ✦ What's in your sky?</a></p>
-</footer>
+</section>
 
 <!-- DAY NAV -->
 <div onmouseenter="pauseAuto()" onmouseleave="resumeAuto()" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:999px;padding:10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.18);transition:background-color 1s ease,border-color 1s ease">
@@ -307,9 +307,11 @@ ivorAdd('ivor', "Alright. I'm AIvor — BLKOUT's AI. Ask me anything about Sunda
 </script>
 <!-- constellation-nav:start (source: blkout/platform/packages/constellation-nav/fragment.html; sync with sync.mjs, don't edit in place) -->
 <footer id="constellation-nav" aria-label="The BLKOUT constellation">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
 <style>
-#constellation-nav{background:#0a0a14;color:#f5f1e8;font-family:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;padding:2.25rem 1.25rem 1.75rem;border-top:1px solid rgba(212,175,55,.35);line-height:1.45;text-align:left}
+#constellation-nav{background:#0a0a14;color:#f5f1e8;font-family:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:400;font-style:normal;letter-spacing:normal;background-image:none;position:relative;isolation:isolate;z-index:1;padding:2.25rem 1.25rem 1.75rem;border-top:1px solid rgba(212,175,55,.35);line-height:1.45;text-align:left}
 #constellation-nav *{box-sizing:border-box}
+#constellation-nav a{text-decoration:none;border:0}
 #constellation-nav a:focus-visible{outline:2px solid #FFD700;outline-offset:3px}
 #constellation-nav .cx-wrap{max-width:72rem;margin:0 auto}
 #constellation-nav .cx-kicker{margin:0 0 1rem;font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.6875rem;letter-spacing:.3em;text-transform:uppercase;color:#D4AF37;font-weight:500}
@@ -325,7 +327,8 @@ ivorAdd('ivor', "Alright. I'm AIvor — BLKOUT's AI. Ask me anything about Sunda
 #constellation-nav .cx-legal p{margin:0}
 #constellation-nav .cx-links{list-style:none;margin:0 0 .85rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .8rem;font-size:.8rem}
 #constellation-nav .cx-links a{color:rgba(245,241,232,.85);text-decoration:none;font-weight:400}
-#constellation-nav .cx-legal a{color:#a8a195}
+#constellation-nav .cx-legal p a{color:#a8a195;text-decoration:underline}
+#constellation-nav .cx-links a{text-decoration:none}
 #constellation-nav .cx-legal a:hover,#constellation-nav .cx-legal a:focus{color:#FFD700;text-decoration:underline}
 </style>
 <div class="cx-wrap">
@@ -343,7 +346,7 @@ ivorAdd('ivor', "Alright. I'm AIvor — BLKOUT's AI. Ask me anything about Sunda
 <li><a href="https://oomf.blkoutuk.com/">BLKOUT Heroes</a><span>An interactive Afrofuturist comic</span></li>
 <li><a href="https://blkouthub.com/">BLKOUTHUB</a><span>The members' space</span></li>
 </ul>
-<p class="cx-kicker">BLKOUT Local: 15 doors open so far</p>
+<p class="cx-kicker">BLKOUT Local: 15 doors open so&nbsp;far</p>
 <ul class="cx-doors">
 <li><a href="https://events.blkoutuk.com/birmingham/">Birmingham</a></li>
 <li><a href="https://events.blkoutuk.com/brent/">Brent</a></li>

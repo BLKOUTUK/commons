@@ -717,30 +717,19 @@
 </main>
 
 <!-- FOOTER ---------------------------------------------------- -->
-<footer class="relative border-t-4 border-gold/60 bg-obsidian overflow-hidden">
-  <img src="/blkout-sigil-gold.png" alt="" aria-hidden="true" class="absolute -right-20 -bottom-20 w-[28rem] opacity-[0.06] pointer-events-none select-none">
-  <div class="relative max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-3">
-    <div class="flex items-start gap-4">
-      <img src="/blkout-sigil-gold.png" alt="BLKOUT" class="h-16 w-16 shrink-0">
-      <div>
-        <p class="display-xl text-3xl text-cream">BLKOUT</p>
-        <p class="serif-soft text-sm mt-2">a community benefit society for and by Black queer men in the uk.</p>
-      </div>
-    </div>
+<section class="relative" aria-label="The Commons">
+  <div class="relative max-w-7xl mx-auto px-6 pt-2 pb-10 grid gap-10 md:grid-cols-2">
     <div class="font-mono text-xs uppercase tracking-widest text-cream-muted leading-relaxed">
       <p class="text-gold">The Commons</p>
       <p class="mt-1">an invitation to peer organisations</p>
       <p class="mt-1">users, not orgs &nbsp;·&nbsp; v0.2</p>
     </div>
-    <div class="md:text-right space-y-1 font-mono text-xs uppercase tracking-widest text-cream-muted">
-      <p><a href="https://blkoutuk.com" class="text-gold hover:text-gold-light">blkoutuk.com</a></p>
+    <div class="space-y-1 font-mono text-xs uppercase tracking-widest text-cream-muted">
       <p><a href="https://dreamcatcher.blkoutuk.cloud" class="text-gold hover:text-gold-light">dreamcatcher.blkoutuk.cloud</a></p>
-      <p><a href="https://critical.blkoutuk.com" class="text-gold hover:text-gold-light">critical.blkoutuk.com</a></p>
-      <p><a href="https://compass.blkoutuk.com" class="text-gold hover:text-gold-light">compass.blkoutuk.com</a></p>
       <p class="mt-3"><a href="mailto:rob@blkoutuk.com" class="text-gold hover:text-gold-light">rob@blkoutuk.com</a></p>
     </div>
   </div>
-</footer>
+</section>
 
 <!-- SHARE MODAL ----------------------------------------------- -->
 <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/85 backdrop-blur"
@@ -1028,9 +1017,11 @@ document.querySelectorAll('[data-yt-facade]').forEach(function(wrap){
 
 <!-- constellation-nav:start (source: blkout/platform/packages/constellation-nav/fragment.html; sync with sync.mjs, don't edit in place) -->
 <footer id="constellation-nav" aria-label="The BLKOUT constellation">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
 <style>
-#constellation-nav{background:#0a0a14;color:#f5f1e8;font-family:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;padding:2.25rem 1.25rem 1.75rem;border-top:1px solid rgba(212,175,55,.35);line-height:1.45;text-align:left}
+#constellation-nav{background:#0a0a14;color:#f5f1e8;font-family:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:400;font-style:normal;letter-spacing:normal;background-image:none;position:relative;isolation:isolate;z-index:1;padding:2.25rem 1.25rem 1.75rem;border-top:1px solid rgba(212,175,55,.35);line-height:1.45;text-align:left}
 #constellation-nav *{box-sizing:border-box}
+#constellation-nav a{text-decoration:none;border:0}
 #constellation-nav a:focus-visible{outline:2px solid #FFD700;outline-offset:3px}
 #constellation-nav .cx-wrap{max-width:72rem;margin:0 auto}
 #constellation-nav .cx-kicker{margin:0 0 1rem;font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.6875rem;letter-spacing:.3em;text-transform:uppercase;color:#D4AF37;font-weight:500}
@@ -1046,7 +1037,8 @@ document.querySelectorAll('[data-yt-facade]').forEach(function(wrap){
 #constellation-nav .cx-legal p{margin:0}
 #constellation-nav .cx-links{list-style:none;margin:0 0 .85rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .8rem;font-size:.8rem}
 #constellation-nav .cx-links a{color:rgba(245,241,232,.85);text-decoration:none;font-weight:400}
-#constellation-nav .cx-legal a{color:#a8a195}
+#constellation-nav .cx-legal p a{color:#a8a195;text-decoration:underline}
+#constellation-nav .cx-links a{text-decoration:none}
 #constellation-nav .cx-legal a:hover,#constellation-nav .cx-legal a:focus{color:#FFD700;text-decoration:underline}
 </style>
 <div class="cx-wrap">
@@ -1064,7 +1056,7 @@ document.querySelectorAll('[data-yt-facade]').forEach(function(wrap){
 <li><a href="https://oomf.blkoutuk.com/">BLKOUT Heroes</a><span>An interactive Afrofuturist comic</span></li>
 <li><a href="https://blkouthub.com/">BLKOUTHUB</a><span>The members' space</span></li>
 </ul>
-<p class="cx-kicker">BLKOUT Local: 15 doors open so far</p>
+<p class="cx-kicker">BLKOUT Local: 15 doors open so&nbsp;far</p>
 <ul class="cx-doors">
 <li><a href="https://events.blkoutuk.com/birmingham/">Birmingham</a></li>
 <li><a href="https://events.blkoutuk.com/brent/">Brent</a></li>
