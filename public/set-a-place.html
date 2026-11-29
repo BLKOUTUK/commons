@@ -252,7 +252,7 @@ details p{margin:12px 0 0;font-size:17px;color:#d8d3c7;max-width:66ch}
         </div>
         <div class="progress" aria-live="polite">
           <div class="bar" role="progressbar" aria-label="Raised so far" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0"><span id="barFill"></span></div>
-          <div class="pmeta"><span><span class="big" id="raised">£0</span> raised of £2,500</span><span><b id="setCount">0</b> of 100 places set · give by <b>Mon 7 Dec</b> to help us plan</span></div>
+          <div class="pmeta"><span id="pm1"><span class="big" id="raised">£0</span> raised of £2,500</span><span id="pm2"><b id="setCount">0</b> of 100 places set · give by <b>Mon 7 Dec</b> to help us plan</span></div>
         </div>
       </div>
       <figure class="photo" style="margin:0">
@@ -318,7 +318,7 @@ details p{margin:12px 0 0;font-size:17px;color:#d8d3c7;max-width:66ch}
         <p class="eyebrow">Love, in action</p>
         <h2 id="table-h">100 places<br>at the table<span class="dot">.</span></h2>
       </div>
-      <div class="count"><span id="setCount2">0</span><small>places set so far</small></div>
+      <div class="count"><span id="setCount2">0</span><small id="countLabel">places set so far</small></div>
     </div>
     <div class="places" id="places" role="img" aria-label="A table of 100 places; gold places have been set by supporters"></div>
     <p class="table-note">Every £25 lights a place. Every place is a man who gets a seat, a meal, a gift and a safe way home, because somebody he's never met decided he should.</p>
@@ -471,10 +471,20 @@ function render(d) {
   const pct = Math.min(100, raised / TARGET * 100);
   $("barFill").style.width = pct + "%";
   document.querySelector(".bar").setAttribute("aria-valuenow", Math.round(raised));
-  $("raised").textContent = gbp(raised);
-  $("setCount").textContent = $("setCount2").textContent = set;
-  $("stickRaised").textContent = gbp(raised) + " raised";
-  $("stickSet").textContent = set + " of 100 places set";
+  if (raised === 0) {
+    /* Nothing given yet: invite the first gift rather than announce zero (29 Nov 2026). */
+    $("pm1").innerHTML = '<span class="big">100</span> places waiting at the table';
+    $("pm2").innerHTML = 'Be the first to set one · give by <b>Mon 7 Dec</b> to help us plan';
+    $("setCount2").textContent = SEATS;
+    $("countLabel").textContent = "places waiting to be set";
+    $("stickRaised").textContent = "100 places waiting";
+    $("stickSet").textContent = "Be the first at the table";
+  } else {
+    $("raised").textContent = gbp(raised);
+    $("setCount").textContent = $("setCount2").textContent = set;
+    $("stickRaised").textContent = gbp(raised) + " raised";
+    $("stickSet").textContent = set + " of 100 places set";
+  }
   [...places.children].forEach((el, i) => { if (i < set) { el.classList.add("set"); el.style.animationDelay = (i * 18) + "ms"; } });
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [...places.querySelectorAll(".set")].forEach(el => el.classList.add("pop")); io.disconnect(); } }), { threshold: .3 });
   io.observe(places);
@@ -486,7 +496,13 @@ function render(d) {
     if (anon) { const li = document.createElement("li"); li.className = "anon"; li.textContent = "and " + anon + " who gave quietly"; ul.appendChild(li); }
   }
 }
-fetch("/set-a-place-assets/progress.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).then(render).catch(() => render({}));
+/* Live totals from Zeffy via ivor-core (29 Nov 2026); the static file is the fallback. */
+const staticProgress = () => fetch("/set-a-place-assets/progress.json", { cache: "no-store" }).then(r => r.ok ? r.json() : {});
+fetch("https://ivor.blkoutuk.com/api/beam-day/set-a-place", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .catch(staticProgress)
+  .then(render)
+  .catch(() => render({}));
 
 /* giving: every tier goes to the same Zeffy form */
 const slot = $("form-slot");
