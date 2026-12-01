@@ -142,7 +142,7 @@ form .btn{margin-top:22px;width:100%}
       <label for="from">Who told you about us, or how did you hear? <span class="opt">(optional)</span></label>
       <input type="text" id="from">
       <label class="check"><input type="checkbox" id="newsletter"> <span>Also send me BLKOUT's monthly newsletter. <span class="opt">(Optional, and separate.)</span></span></label>
-      <div class="consent"><p>We'll use your details only to tell you when membership opens and to handle your application. If you don't join, we'll delete them by 31 March 2027. See <a href="/expect">what you can expect from BLKOUT</a>.</p></div>
+      <div class="consent"><p>We'll use your details only to tell you when membership opens and to handle your application. If you don't join, we'll delete them by 30 June 2027. See <a href="/expect">what you can expect from BLKOUT</a>.</p></div>
       <p class="err hide" id="err" role="alert"></p>
       <button class="btn" type="submit">Tell me when it opens</button>
     </form>
@@ -250,7 +250,7 @@ $('form').addEventListener('submit', async ev => {
     'Wants from BLKOUT: ' + (val('want') || '—'),
     'Heard via / invited by: ' + (val('from') || '—'),
     'Link from= ' + (p.get('from') || '—'),
-    'Consent: tell when membership opens + handle application; delete by 31 Mar 2027 if not joined'
+    'Consent: tell when membership opens + handle application; delete by 30 Jun 2027 if not joined'
   ].join('\n');
   const btn = ev.submitter; if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
   try {
