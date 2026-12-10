@@ -15,8 +15,8 @@ button.alt{background:none;color:#f5f1e8;border:2px solid #D4AF37}button:disable
 pre{white-space:pre-wrap;font:15px/1.5 ui-monospace,monospace;background:#15151f;padding:14px}video{position:absolute;width:2px;height:2px;opacity:0}[hidden]{display:none!important}
 </style></head><body><main>
 <div class="wm">BLKOUT<i>.</i></div><h1>Move, and they move</h1>
-<p class="l">Your body, their dance. Try it for House Nation.</p>
-<div class="test"><b>This is a test.</b> Your camera picture never leaves this phone and is never saved. When you record a move, we keep how the drawn figure moves, to use in House Nation. No name, no video.</div>
+<p class="l">Your body, their dance. Try it for The 10s, our online game in the making.</p>
+<div class="test"><b>This is a test.</b> Your camera picture never leaves this phone and is never saved. When you record a move, we keep how the drawn figure moves, to use in The 10s. No name, no video.</div>
 <div id="stage"><video id="v" playsinline muted></video><canvas id="c" width="600" height="800" role="img" aria-label="A drawn figure that copies your movement"></canvas><div id="big" aria-hidden="true"></div></div>
 <p id="msg" role="status">Prop your phone up, about three big steps away. Standing or sitting both work. Just you in shot. Good light helps, and so do closer-fitting clothes. The first load is about 10MB, so use wifi if you can.</p>
 <button id="go">Start the camera</button><button id="rec" hidden>Record a move</button><button id="play" class="alt" hidden>Play it again</button><button id="flip" class="alt" hidden>Other camera</button><button id="stop" class="alt" hidden>Stop the camera</button>
@@ -151,7 +151,7 @@ async function keep(){
   const J=[0,7,8,11,12,13,14,15,16,19,20,23,24,25,26,27,28,31,32],mine=clip;kept='Saving it now.';
   try{const r=await fetch(DB,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
     body:JSON.stringify({source:'move-test',build:BUILD,move:{v:1,fps:30,joints:J,waistUp:!!mine.cam[0].bust,picturesPerSecond:Math.round(take.length/SECS),frames:mine.cl.map(p=>J.flatMap(j=>p[j].map(n=>Math.round(n*1000))))}})});
-    if(!r.ok)throw new Error(r.status);if(clip===mine)kept='Kept for House Nation.'}catch(e){console.warn('not saved',e.message);if(clip===mine)kept='That one didn’t save. Check your signal.'}
+    if(!r.ok)throw new Error(r.status);if(clip===mine)kept='Kept for The 10s.'}catch(e){console.warn('not saved',e.message);if(clip===mine)kept='That one didn’t save. Check your signal.'}
   if(mode==='live'&&clip===mine)say(kept+' Record another, or play it again.');
 }
 const set=b=>['rec','play','flip'].forEach(i=>$(i).disabled=b);
