@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><!-- blocks MediaPipe's own usage log to Google; only the files the page needs can load -->
-<meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net https://storage.googleapis.com"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en-GB"><head><meta charset="utf-8"><!-- blocks MediaPipe's own usage log to Google; only the files the page needs, and our own database, can be reached -->
+<meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net https://storage.googleapis.com https://bgjengudzfickgomjqmz.supabase.co"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Move test | BLKOUT</title><meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Work+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -16,9 +16,9 @@ pre{white-space:pre-wrap;font:15px/1.5 ui-monospace,monospace;background:#15151f
 </style></head><body><main>
 <div class="wm">BLKOUT<i>.</i></div><h1>Move, and they move</h1>
 <p class="l">Your body, their dance. Try it for House Nation.</p>
-<div class="test"><b>This is a test.</b> Your camera picture never leaves this phone and is never saved. We only follow the shape of your body, and it goes when you close the page.</div>
+<div class="test"><b>This is a test.</b> Your camera picture never leaves this phone and is never saved. When you record a move, we keep how the drawn figure moves, to use in House Nation. No name, no video.</div>
 <div id="stage"><video id="v" playsinline muted></video><canvas id="c" width="600" height="800" role="img" aria-label="A drawn figure that copies your movement"></canvas><div id="big" aria-hidden="true"></div></div>
-<p id="msg" role="status">Prop your phone up, about three big steps away. Standing or sitting both work. If loose clothes confuse it, try better light. The first load is about 10MB, so use wifi if you can.</p>
+<p id="msg" role="status">Prop your phone up, about three big steps away. Standing or sitting both work. Just you in shot. Good light helps, and so do closer-fitting clothes. The first load is about 10MB, so use wifi if you can.</p>
 <button id="go">Start the camera</button><button id="rec" hidden>Record a move</button><button id="play" class="alt" hidden>Play it again</button><button id="flip" class="alt" hidden>Other camera</button><button id="stop" class="alt" hidden>Stop the camera</button>
 <div id="out" hidden><h2>How it did</h2><pre id="res"></pre><button id="copy" class="alt">Copy the results</button></div>
 </main>
@@ -26,7 +26,9 @@ pre{white-space:pre-wrap;font:15px/1.5 ui-monospace,monospace;background:#15151f
 const V='1.3.0',CDN=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}`;
 const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const $=i=>document.getElementById(i),v=$('v'),c=$('c'),x=c.getContext('2d'),SECS=6;
-let lm,stream,facing='user',last=-1,live=null,mode='idle',take=[],t0=0,raf,frames=0,fps=0,fpsT=0,run=0,delegate='GPU';
+const BUILD='3, smoother, keeps moves';
+const DB='https://bgjengudzfickgomjqmz.supabase.co/rest/v1/house_nation_moves',KEY='sb_publishable_cpUwnfcJuvnjrJjmLdZpXw_jJIOa8aB';
+let lm,stream,facing='user',last=-1,live=null,mode='idle',take=[],t0=0,raf,frames=0,fps=0,fpsT=0,run=0,delegate='GPU',clip=null,liveT=0,seenT=0,held=null,sat=false,kept='';
 const say=t=>$('msg').textContent=t;
 async function load(){
   const {FilesetResolver,PoseLandmarker}=await import(`${CDN}/vision_bundle.mjs`);
@@ -34,45 +36,126 @@ async function load(){
   const mk=d=>PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
   try{lm=await mk('GPU')}catch(e){delegate='CPU';lm=await mk('CPU')}
 }
-async function cam(){
+async function cam(exact){
   stream?.getTracks().forEach(t=>t.stop());
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:640},height:{ideal:480}}});
-  v.srcObject=stream;await v.play();last=-1;live=null;
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:exact?{exact:facing}:facing,width:{ideal:640},height:{ideal:480}}});
+  v.srcObject=stream;await v.play();last=-1;live=held=null;
 }
 // Points are kept in picture units (height = 1) so the figure keeps its proportions in any camera shape.
 function read(r){
   const p=r.landmarks?.[0];if(!p)return null;const a=v.videoWidth/v.videoHeight;
   return p.map(q=>[(facing==='user'?1-q.x:q.x)*a-a/2,q.y,q.visibility??1]);
 }
-const smooth=(o,n)=>o?n.map((q,i)=>{const k=.55;return[o[i][0]+(q[0]-o[i][0])*k,o[i][1]+(q[1]-o[i][1])*k,q[2]]}):n;
-function figure(p){
-  x.fillStyle='#15151f';x.fillRect(0,0,600,800);
-  x.fillStyle='#D4AF37';x.fillRect(0,742,600,3);
+/*MOTION*/
+// Live: steady when you're still, quick when you're quick, and the same on slow and fast phones (dt = ms since the last picture).
+const smooth=(o,n,dt)=>o?n.map((q,i)=>{const d=Math.hypot(q[0]-o[i][0],q[1]-o[i][1]),sp=d/Math.max(dt,1)*1000,tau=110/(1+sp*2.5),k=1-Math.exp(-dt/tau),kv=1-Math.exp(-dt/250);
+  return[o[i][0]+(q[0]-o[i][0])*k,o[i][1]+(q[1]-o[i][1])*k,o[i][2]+(q[2]-o[i][2])*kv]}):n;
+// Playback: rebuild the whole move at 30 poses a second, looking both ways in time so it never lags, bridging moments the camera lost you.
+function clean(raw,ms){
+  const f=raw.filter(q=>q.p);if(f.length<3)return null;
+  const gaps=f.slice(1).map((q,i)=>q.t-f[i].t).sort((a,b)=>a-b),gap=gaps[gaps.length>>1],S=Math.max(50,gap*.7),J=f[0].p.length;
+  // A joint that jumps away for one picture and comes straight back is a mistake, not a move.
+  const w=f.map((q,i)=>q.p.map((b,j)=>{const a=f[i-1]?.p[j],c=f[i+1]?.p[j],h=(m,n)=>Math.hypot(m[0]-n[0],m[1]-n[1]);
+    return a&&c&&f[i+1].t-f[i-1].t<300&&Math.min(h(a,b),h(b,c))>.05+2.5*h(a,c)?.001:.05+b[2]*b[2]}));
+  const out=[];
+  for(let t=0;t<=ms;t+=1000/30){
+    const T=Math.min(Math.max(t,f[0].t),f[f.length-1].t);let n=f.findIndex(q=>q.t>=T);if(n<0)n=f.length-1;
+    const near=Math.max(0,n-1),hole=f[n].t-f[near].t,p=[];
+    for(let j=0;j<J;j++){
+      if(hole>3*gap&&hole>250){let u=(T-f[near].t)/hole;u=u*u*(3-2*u);p.push(f[near].p[j].map((v,k)=>v+(f[n].p[j][k]-v)*u));continue}
+      let a=0,b=0,c=0,x0=0,x1=0,y0=0,y1=0,vs=0,vw=0;
+      for(let i=0;i<f.length;i++){const d=f[i].t-T;if(d<-900||d>900)continue;const q=f[i].p[j],g=w[i][j]*Math.exp(-d*d/(2*S*S)),e=Math.exp(-d*d/80000);
+        a+=g;b+=g*d;c+=g*d*d;x0+=g*q[0];x1+=g*d*q[0];y0+=g*q[1];y1+=g*d*q[1];vs+=e*q[2];vw+=e}
+      if(!(a>1e-9)){const h=hole||1,u=(T-f[near].t)/h;p.push(f[near].p[j].map((v,k)=>v+(f[n].p[j][k]-v)*u));continue}
+      const D=a*c-b*b,ok=D>1e-6*a*a*S*S;p.push([ok?(c*x0-b*x1)/D:x0/a,ok?(c*y0-b*y1)/D:y0/a,vs/vw]);
+    }
+    out.push(p);
+  }
+  return out;
+}
+const pose=(cl,t)=>{const u=Math.min(cl.length-1.001,Math.max(0,t*30/1000)),i=Math.floor(u),k=u-i;return cl[i].map((q,j)=>q.map((v,m)=>v+(cl[i+1][j][m]-v)*k))};
+// Body size, steadied so the head and limbs don't swell when you lean or turn.
+const torso=p=>Math.hypot((p[11][0]+p[12][0]-p[23][0]-p[24][0])/2,(p[11][1]+p[12][1]-p[23][1]-p[24][1])/2);
+function sizes(cl){const r=cl.map((_,i)=>{const a=cl.slice(Math.max(0,i-18),i+19).map(torso).sort((m,n)=>m-n);return a[Math.floor(a.length*.7)]});return r.map((_,i)=>{const a=r.slice(Math.max(0,i-9),i+10);return a.reduce((m,n)=>m+n)/a.length})}
+// One zoom for the whole move, lowest foot on the gold line. If you travel a long way the view glides with you.
+function fit(cl,sz){
+  // Legs out of shot (sitting, or close up): show them from the waist up, like a portrait.
+  const bust=cl.filter(noLegs).length>cl.length*.5,JS=bust?[0,11,12,13,14,15,16]:[0,11,12,13,14,15,16,23,24,25,26,27,28,31,32],hx=cl.map(p=>(p[23][0]+p[24][0])/2);let t=9,b=-9;
+  cl.forEach((p,i)=>{for(const j of JS)if(p[j][2]>.35)b=Math.max(b,p[j][1]);t=Math.min(t,p[0][1]-sz[i]*.75)});
+  if(bust)b=cl.map(p=>(p[23][1]+p[24][1])/2).sort((m,n)=>m-n)[cl.length>>1];
+  const zh=(bust?700:690)/(b-t+.02),wide=cx=>{let m=.1;cl.forEach((p,i)=>{for(const j of JS)if(p[j][2]>.35)m=Math.max(m,Math.abs(p[j][0]-cx[i]))});return 270/(m+.04)};
+  const c=(Math.min(...hx)+Math.max(...hx))/2,still=hx.map(()=>c),glide=hx.map((_,i)=>{let a=0,w=0;hx.forEach((h,k)=>{const g=Math.exp(-((k-i)**2)/450);a+=g*h;w+=g});return a/w});
+  const cx=wide(still)>=zh*.85?still:glide,z=Math.min(zh,wide(cx));return cx.map((q,i)=>({z,x:300-z*q,y:(bust?770:732)-z*b,bust}));
+}
+const noLegs=p=>p[27][2]<.35&&p[28][2]<.35;
+const LIVE={z:800,x:300,y:0};
+const portrait=(p,size)=>{const z=Math.min(1400,300/size);return{z,x:300-z*(p[23][0]+p[24][0]+p[11][0]+p[12][0])/4,y:770-z*(p[23][1]+p[24][1])/2,bust:true}};
+function figure(p,size,cam=LIVE){
+  const BG='#15151f',SK='#6b3f26',WH='#f5f1e8',GO='#FFD700';
+  x.fillStyle=BG;x.fillRect(0,0,600,800);if(!cam.bust){x.fillStyle='#D4AF37';x.fillRect(0,742,600,3)}
   if(!p)return;
-  const H=800,P=i=>[300+p[i][0]*H,p[i][1]*H],mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],ok=(...i)=>i.every(k=>p[k][2]>.35);
-  const sh=mid(P(11),P(12)),hip=mid(P(23),P(24)),T=Math.max(60,Math.hypot(sh[0]-hip[0],sh[1]-hip[1])),w=T*.2;
-  x.lineCap=x.lineJoin='round';
-  const limb=(ids,col,wd)=>{x.strokeStyle=col;x.lineWidth=wd;x.beginPath();ids.forEach((i,k)=>{const q=Array.isArray(i)?i:P(i);k?x.lineTo(...q):x.moveTo(...q)});x.stroke()};
-  const SK='#6b3f26',WH='#f5f1e8',GO='#FFD700';
-  for(const [h,k,a,f] of [[23,25,27,31],[24,26,28,32]]){if(ok(h,k))limb([h,k],WH,w*1.25);if(ok(k,a)){limb([k,a],WH,w*1.1);if(ok(f))limb([a,f],GO,w*.7)}}
-  x.fillStyle=x.strokeStyle=WH;x.lineWidth=w;x.beginPath();x.moveTo(...P(11));x.lineTo(...P(12));x.lineTo(...P(24));x.lineTo(...P(23));x.closePath();x.fill();x.stroke();
-  limb([23,24],GO,w*.45);
-  const ear=mid(P(7),P(8)),r=T*.24;limb([sh,ear],SK,w*.8);
-  for(const [s,e,h] of [[11,13,15],[12,14,16]]){if(ok(s,e))limb([s,e],WH,w*.95);if(ok(e,h)){limb([e,h],SK,w*.7);const q=P(h);x.fillStyle=SK;x.beginPath();x.arc(...q,w*.5,0,7);x.fill()}}
-  const ang=Math.atan2(P(7)[1]-P(8)[1],P(7)[0]-P(8)[0]),tilt=Math.abs(ang)>Math.PI/2?ang+Math.PI:ang;
+  const P=i=>[cam.x+p[i][0]*cam.z,cam.y+p[i][1]*cam.z],mid=(a,b,k=.5)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],ok=(...i)=>i.every(k=>p[k][2]>.35);
+  const sh=mid(P(11),P(12)),hip=mid(P(23),P(24)),T=Math.max(50,(size||torso(p))*cam.z),w=T*.1;
+  x.lineJoin=x.lineCap='round';
+  // Tapered limbs. Each whole arm or leg gets one dark edge, so it shows in front of a white top without lines at the joints.
+  const seg=(a,b,ra,rb)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),g=Math.atan2(b[1]-a[1],b[0]-a[0]),o=Math.acos(Math.max(-1,Math.min(1,(ra-rb)/Math.max(d,.01))));
+    x.beginPath();if(d<=Math.abs(ra-rb))x.arc(...(ra>rb?a:b),Math.max(ra,rb),0,7);else{x.arc(...a,ra,g+o,g-o+2*Math.PI);x.arc(...b,rb,g-o,g+o)}x.closePath()};
+  const draw=(parts,edge)=>{if(edge){x.strokeStyle=BG;x.lineWidth=w*.42;for(const q of parts){seg(...q);x.stroke()}}for(const q of parts){seg(...q);x.fillStyle=q[4];x.fill()}};
+  const toward=(a,b,m)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,k=Math.min(l,m)/l;return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+  if(cam.bust){const y=Math.max(900,hip[1]+T);draw([[P(23),[P(23)[0],y],w*1.4,w*1.6,WH],[P(24),[P(24)[0],y],w*1.4,w*1.6,WH],[hip,[hip[0],y],w*1.4,w*1.6,WH]])}
+  else for(const [h,k,a,f] of [[23,25,27,31],[24,26,28,32]]){const q=[];
+    if(ok(k,a)){if(ok(f))q.push([P(a),P(f),w*.66,w*.52,GO]);q.push([P(k),P(a),w*1.05,w*.78,WH])}
+    if(ok(h,k,a))q.push([P(h),P(k),w*1.4,w*1.05,WH]);draw(q,1)}
+  const A=P(11),B=P(12),C=P(24),D=P(23),wl=mid(A,D,.62),wr=mid(B,C,.62),c0=mid(wl,wr);
+  x.fillStyle=x.strokeStyle=WH;x.lineWidth=w*2;x.beginPath();x.moveTo(...A);x.lineTo(...B);x.quadraticCurveTo(...mid(wr,c0,.1),...C);x.lineTo(...D);x.quadraticCurveTo(...mid(wl,c0,.1),...A);x.closePath();x.fill();x.stroke();
+  draw([[D,C,w*.28,w*.28,GO]]);
+  const ear=mid(P(7),P(8)),r=T*.23;
+  for(const [s,e,h,f] of [[11,13,15,19],[12,14,16,20]]){const q=[];
+    if(ok(e,h))q.push([P(h),toward(P(h),P(f),w*1.1),w*.62,w*.46,SK],[P(e),P(h),w*.74,w*.54,SK]);
+    if(ok(s,e))q.push([P(s),P(e),w*.98,w*.88,WH]);draw(q,1);
+    if(ok(s,e)){seg(P(s),toward(P(s),sh,w*1.1),w*.97,w*.97);x.fillStyle=WH;x.fill()}}
+  draw([[sh,ear,w*.66,w*.56,SK]]);
+  const ang=Math.atan2(P(7)[1]-P(8)[1],P(7)[0]-P(8)[0]),tilt=Math.hypot(P(7)[0]-P(8)[0],P(7)[1]-P(8)[1])<r*.5?Math.atan2(ear[1]-sh[1],ear[0]-sh[0])+Math.PI/2:Math.abs(ang)>Math.PI/2?ang-Math.sign(ang)*Math.PI:ang;
   x.save();x.translate(ear[0],ear[1]);x.rotate(tilt);x.fillStyle=SK;x.beginPath();x.ellipse(0,0,r*.82,r,0,0,7);x.fill();
   x.fillStyle=GO;x.beginPath();x.moveTo(-r*.8,-r*.65);x.lineTo(-r*.95,-r*1.6);x.lineTo(-r*.4,-r*1.1);x.lineTo(0,-r*1.8);x.lineTo(r*.4,-r*1.1);x.lineTo(r*.95,-r*1.6);x.lineTo(r*.8,-r*.65);x.closePath();x.fill();x.restore();
 }
+/*END*/
+let liveSize=0;
+// If the camera suddenly jumps to somebody else, wait for you to come back (up to a second) before following them.
+function same(p,now){
+  const c=[(p[11][0]+p[12][0]+p[23][0]+p[24][0])/4,(p[11][1]+p[12][1]+p[23][1]+p[24][1])/4],T=torso(p);
+  if(held&&now-held.t<1000&&(Math.hypot(c[0]-held.c[0],c[1]-held.c[1])>held.T*(.9+(now-held.t)/400)||T<held.T*.35))return false;
+  held={c,T:held&&now-held.t<1000?held.T+(T-held.T)*.3:T,t:now};return true;
+}
+
 function loop(){
   raf=requestAnimationFrame(loop);const now=performance.now();
-  if(mode==='play'){const t=now-t0,f=take.filter(f=>f.t<=t).pop();if(t>SECS*1000){mode='live';say('Good? Record another, or play it again.');set(false);return}figure(f?.p);return}
+  if(mode==='play'){const t=now-t0;if(t>SECS*1000){mode='live';say(kept+' Record another, or play it again.');set(false);return}const i=Math.min(clip.sz.length-1,Math.round(t*.03));figure(pose(clip.cl,t),clip.sz[i],clip.cam[i]);return}
+  if(mode==='rec'&&now-t0>SECS*1000){finish();return}
   if(!lm||v.readyState<2||v.currentTime===last)return;last=v.currentTime;
-  const raw=read(lm.detectForVideo(v,now));live=raw?smooth(live,raw):null;figure(live);
+  let raw=read(lm.detectForVideo(v,now));if(raw&&!same(raw,now))raw=null;const dt=now-liveT;liveT=now;
+  if(raw){live=smooth(live,raw,dt);liveSize=liveSize?liveSize+(torso(live)-liveSize)*(1-Math.exp(-dt/300)):torso(live);seenT=now}else if(now-seenT>500){live=null;liveSize=0}
+  if(live)sat=noLegs(live);
+  figure(live,liveSize,live&&sat?portrait(live,liveSize):LIVE);
   frames++;if(now-fpsT>1000){fps=Math.round(frames*1000/(now-fpsT));frames=0;fpsT=now}
-  if(mode==='rec'){take.push({t:now-t0,p:live});if(now-t0>SECS*1000){mode='live';results();play()}}
+  if(mode==='rec')take.push({t:now-t0,p:raw});
+}
+function finish(){
+  mode='live';clip=null;const seen=take.filter(f=>f.p).length,cl=seen>=6&&seen>=take.length*.4?clean(take,SECS*1000):null;
+  if(cl){const sz=sizes(cl);clip={cl,sz,cam:fit(cl,sz)}}
+  results();
+  if(clip){keep();play()}else{set(false);say('We couldn’t see you well enough that time. Step back so your whole body shows, then try again.')}
+}
+// Keeps the figure's movement only: body points as whole numbers (thousandths of the picture height), 30 poses a second.
+async function keep(){
+  const J=[0,7,8,11,12,13,14,15,16,19,20,23,24,25,26,27,28,31,32],mine=clip;kept='Saving it now.';
+  try{const r=await fetch(DB,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({source:'move-test',build:BUILD,move:{v:1,fps:30,joints:J,waistUp:!!mine.cam[0].bust,picturesPerSecond:Math.round(take.length/SECS),frames:mine.cl.map(p=>J.flatMap(j=>p[j].map(n=>Math.round(n*1000))))}})});
+    if(!r.ok)throw new Error(r.status);if(clip===mine)kept='Kept for House Nation.'}catch(e){console.warn('not saved',e.message);if(clip===mine)kept='That one didn’t save. Check your signal.'}
+  if(mode==='live'&&clip===mine)say(kept+' Record another, or play it again.');
 }
 const set=b=>['rec','play','flip'].forEach(i=>$(i).disabled=b);
-function play(){if(!take.length)return;set(true);mode='play';t0=performance.now();say('That’s you. Watch them go.')}
+function play(){if(!clip)return;set(true);mode='play';t0=performance.now();say('That’s you. Watch them go.')}
 async function record(){
   set(true);const my=++run;for(let i=10;i;i--){$('big').textContent=i;say('Get in place. Entrance, move, pose.');await new Promise(r=>setTimeout(r,1000));if(my!==run)return}
   $('big').textContent='';say('Go! Six seconds.');take=[];t0=performance.now();mode='rec';
@@ -80,8 +163,8 @@ async function record(){
 const pct=(f,n)=>Math.round(100*f/Math.max(1,n));
 function results(){
   const n=take.length,seen=take.filter(f=>f.p),part=(...i)=>pct(seen.filter(f=>i.every(k=>f.p[k][2]>.5)).length,n);
-  $('res').textContent=`Pictures a second: ${Math.round(n/SECS)}\nSaw somebody: ${pct(seen.length,n)}%\nArms and hands: ${part(13,14,15,16)}%\nLegs and feet: ${part(25,26,27,28)}%\nRunning on: ${delegate}\nCamera: ${v.videoWidth}x${v.videoHeight}\n\nSitting, or legs out of view? A low legs score is fine.`;
-  $('out').hidden=false;$('play').hidden=false;
+  $('res').textContent=`Pictures a second: ${Math.round(n/SECS)}\nSaw somebody: ${pct(seen.length,n)}%\nArms and hands: ${part(13,14,15,16)}%\nLegs and feet: ${part(25,26,27,28)}%\nRunning on: ${delegate}\nCamera: ${v.videoWidth}x${v.videoHeight}\nTest version: ${BUILD}\n\nSitting, or legs out of view? A low legs score is fine.`;
+  $('copy').textContent='Copy the results';$('out').hidden=false;$('play').hidden=!clip;
 }
 $('go').onclick=async()=>{
   $('go').disabled=true;say('Getting ready. The first time takes a few seconds.');
@@ -89,9 +172,9 @@ $('go').onclick=async()=>{
   try{if(!lm)await load()}catch(e){console.error(e);stop();say('That didn’t load. Check your signal, or try a newer phone.');return}
   $('go').hidden=true;['rec','flip','stop'].forEach(i=>$(i).hidden=false);set(false);mode='live';fpsT=performance.now();say('Wave. They should wave back. Ready? Record a move.');loop();
 };
-function stop(){run++;cancelAnimationFrame(raf);$('out').hidden=true;stream?.getTracks().forEach(t=>t.stop());stream=null;live=null;take=[];mode='idle';figure();['rec','play','flip','stop'].forEach(i=>$(i).hidden=true);$('big').textContent='';$('go').hidden=false;$('go').disabled=false;say('Camera off. Your move is gone.')}
+function stop(){run++;cancelAnimationFrame(raf);$('out').hidden=true;stream?.getTracks().forEach(t=>t.stop());stream=null;live=null;take=[];clip=null;held=null;mode='idle';figure();['rec','play','flip','stop'].forEach(i=>$(i).hidden=true);$('big').textContent='';$('go').hidden=false;$('go').disabled=false;say('Camera off.')}
 $('rec').onclick=record;$('play').onclick=play;$('stop').onclick=stop;
-$('flip').onclick=async()=>{set(true);$('stop').disabled=true;facing=facing==='user'?'environment':'user';try{await cam()}catch{facing=facing==='user'?'environment':'user';await cam();say('This phone only has one camera.')}finally{set(false);$('stop').disabled=false}};
+$('flip').onclick=async()=>{set(true);$('stop').disabled=true;facing=facing==='user'?'environment':'user';try{await cam(true)}catch{facing=facing==='user'?'environment':'user';await cam();say('This phone only has one camera.')}finally{set(false);$('stop').disabled=false}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('res').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Press and hold the text to copy'}};
-figure();window.__t=()=>({mode,fps,n:take.length,seen:take.filter(f=>f.p).length,delegate});
+figure();window.__t=()=>({mode,fps,n:take.length,take,seen:take.filter(f=>f.p).length,delegate});
 </script></body></html>
