@@ -72,6 +72,27 @@ section{padding:34px 0;border-top:1px solid var(--line)}
 
 <main class="wrap">
 
+<section id="ivors-table">
+  <p class="step">Now · £28 until midnight Mon 14 Dec</p>
+  <h2>Pass on Ivor's Table</h2>
+  <p class="how">Lunch at 1pm, cooked by Black Boy Joy Club, served by our board, with Jason Jones after lunch. £28 until midnight on Monday 14 December, then £33. Save the film for your WhatsApp status, or send the message.</p>
+  <div class="media">
+    <figure>
+      <video src="/beam-day-assets/ivors-table-9x16.mp4" poster="/beam-day-assets/ivors-table-story-1-1080x1920.jpg" controls playsinline muted preload="none" style="aspect-ratio:9/16" aria-label="Ivor's Table: a 13-second film. The lunch, Jason Jones, and the Black Boy Joy Club logo spinning in."></video>
+      <figcaption><a class="btn" href="/beam-day-assets/ivors-table-9x16.mp4" download="ivors-table.mp4">Save film</a></figcaption>
+    </figure>
+    <figure>
+      <img src="/beam-day-assets/ivors-table-1-1080x1350.jpg" alt="Ivor's Table. Lunch, Monday 28 December, 1pm, central Croydon. A Day In The Life, Joseph Beam Day. £28 until midnight Mon 14 Dec, £33 from Tue 15 Dec. Book your seat: blkoutuk.com/now" width="1080" height="1350" loading="lazy" style="aspect-ratio:4/5">
+      <figcaption><a class="btn" href="/beam-day-assets/ivors-table-1-1080x1350.jpg" download="ivors-table.jpg">Save picture</a></figcaption>
+    </figure>
+  </div>
+  <div class="msg" id="m-ivors" style="margin-top:14px"></div>
+  <div class="row">
+    <a class="btn wa" data-wa="ivors" href="#">Send on WhatsApp</a>
+    <button class="btn ghost" data-copy="ivors" type="button">Copy message</button>
+  </div>
+</section>
+
 <section>
   <p class="step">1 · One man</p>
   <h2>Ask one man to come with you</h2>
@@ -159,6 +180,7 @@ section{padding:34px 0;border-top:1px solid var(--line)}
   function link(path,src){return BASE+path+'?ref='+src;}
   var EVENT='/beam-day', GIVE='/set-a-place';
   var M={
+    ivors:{src:'wa-ivors',path:EVENT,text:function(l){return "Ivor's Table: lunch on Mon 28 Dec, 1pm, Croydon. Cooked by Black Boy Joy Club, served by our board, with Jason Jones after lunch. \u00a328 until midnight Monday, then \u00a333. Book: blkoutuk.com/now\nBlack Boy Joy Club: blackboyjoyclub.org\nJason's story: voices.blkoutuk.com/articles/jason-jones-wins-at-the-privy-council";}},
     personal:{src:'wa-friend',path:EVENT,text:function(l){return "Are you free on Monday 28 December? BLKOUT's Joseph Beam Day is in central Croydon: lunch at Ivor's Table, an afternoon in The Play Parlour, and Club Frolic, a White Party. Centred on Black queer men, with every generation at the table. Tickets are from pay what you can. Come with me?\n\n"+l;}},
     group:{src:'wa-group',path:EVENT,text:function(l){return "A Day in the Life: Joseph Beam Day, Monday 28 December, at The Event Rooms in central Croydon.\n\nLunch at Ivor's Table, The Play Parlour, our Kings' Speech, and Club Frolic, a White Party (wear white). Centred on Black queer men, with every generation at the table. Tickets are from pay what you can, so money never closes the door.\n\nDetails and tickets: "+l;}},
     post:{src:'post',path:EVENT,text:function(l){return "A Day in the Life: Joseph Beam Day, Monday 28 December, central Croydon.\n\nLunch at Ivor's Table, an afternoon in The Play Parlour, our Kings' Speech, and Club Frolic, a White Party. A Christmas nobody has to edit themselves for, centred on Black queer men, with room at the table for every generation.\n\nTickets from pay what you can: "+l;}},
