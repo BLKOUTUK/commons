@@ -67,6 +67,10 @@ form a{color:#6b4f00}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .thanks{border:3px solid var(--gold);padding:28px}
 .thanks h2{color:var(--gold);margin-bottom:14px}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:34px}
+.strip figure{margin:0}.strip img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.strip figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+@media (max-width:820px){.strip{grid-template-columns:repeat(3,1fr)}}
 .hide{display:none!important}
 .small{font-size:16px;color:#cfc8ba}
 .side{position:sticky;top:24px}
@@ -79,6 +83,14 @@ form a{color:#6b4f00}
   <p class="mono">The Play Parlour · Collage, online</p>
   <h1>2026 in pictures<span class="tender">the year we made, one picture each</span></h1>
   <p class="lede">Share the favourite picture you took this year, and one line on why it's the one. Together they make our year.</p>
+  <div class="strip" aria-label="Some of BLKOUT's 2026">
+    <figure><img src="/year-in-pictures-assets/picnic-tree.jpg" alt="Picnic blankets under a big tree, August"><figcaption>Aug · the picnic tree</figcaption></figure>
+    <figure><img src="/year-in-pictures-assets/zodiac.jpg" alt="A glowing ZODIAC sign at night"><figcaption>Aug · after the picnic</figcaption></figure>
+    <figure><img src="/year-in-pictures-assets/carved-face.jpg" alt="A face carved into a tree trunk"><figcaption>Oct · Out and Aboot</figcaption></figure>
+    <figure><img src="/year-in-pictures-assets/daisy.jpg" alt="A giant daisy sculpture with a beetle"><figcaption>Oct · Lee Valley</figcaption></figure>
+    <figure><img src="/year-in-pictures-assets/dahlias.jpg" alt="Autumn dahlias in front of a church"><figcaption>Oct · dahlias</figcaption></figure>
+    <figure><img src="/year-in-pictures-assets/cards.jpg" alt="A hand holding a winning hand of cards"><figcaption>Oct · the winning hand</figcaption></figure>
+  </div>
   <ul class="limits">
     <li><b>One picture, one line</b>A photo you took in 2026, and why you love it.</li>
     <li><b>Everyone in it said yes</b>If anyone else is in your picture, they've agreed to it being shared.</li>
