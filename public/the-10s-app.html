@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The 10s: app for the day | BLKOUT</title>
+<meta name="description" content="The 10s app for the Play Parlour at A Day In The Life, Mon 28 Dec: your house code, the die, and your walker for the virtual ball.">
+<link rel="canonical" href="https://commons.blkoutuk.com/the-10s-app">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700;900&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--obsidian:#0a0a14;--abyss:#14141f;--panel:#1a1a27;--line:#2c2c3a;--cream:#f5f1e8;--muted:#a8a195;--gold:#d4af37;--gold-hi:#ffd700;--red-cream:#a3151a;
+  --sans:"Work Sans",system-ui,sans-serif;--serif:"Fraunces",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--obsidian);color:var(--cream);font:400 18px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}a:hover{color:var(--gold-hi)}
+.wrap{width:min(560px,100% - 32px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.tender{font-family:var(--serif);font-style:italic;font-weight:300;text-transform:none;letter-spacing:0}
+h1,h2,h3{font-weight:900;text-transform:uppercase;letter-spacing:-.03em;line-height:.95;margin:0;text-wrap:balance}
+h1{font-size:clamp(48px,14vw,80px)}h2{font-size:clamp(28px,8vw,40px)}h3{font-size:22px;letter-spacing:-.01em}
+p{margin:0 0 1em}
+nav{border-bottom:1px solid #22222e}nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.wordmark{font-weight:900;font-size:22px;color:var(--cream);text-decoration:none;letter-spacing:-.02em}.wordmark span{color:var(--gold)}
+nav .mono{margin:0;color:var(--gold)}
+@media (max-width:420px){nav .mono .long{display:none}}
+header{padding:32px 0 22px;background:radial-gradient(ellipse at 85% 0%,rgba(212,175,55,.22),transparent 65%)}
+header h1 .tender{display:block;font-size:22px;color:var(--gold);margin-top:10px;line-height:1.15}
+.housebadge{margin-top:16px;font-size:16px;color:#e8e2d4}
+.housebadge b{font-weight:900;text-transform:uppercase;color:var(--cream)}
+.housebadge .code{font-family:var(--mono);color:var(--gold);letter-spacing:.2em;font-weight:500}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--obsidian);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-block:8px}
+.tab{min-height:52px;background:transparent;border:2px solid var(--line);color:var(--cream);font:900 16px/1 var(--sans);text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
+.tab[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:var(--obsidian)}
+main{padding:24px 0 120px}
+.pane{display:none}.pane.on{display:block}
+.lede{font-size:19px;color:#e8e2d4}
+.small{font-size:15px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px;margin:18px 0}
+.card.gold{border:2px solid var(--gold)}
+label.lab,.lab{display:block;font-weight:700;font-size:16px;margin:0 0 8px}
+input[type=text],textarea{width:100%;font:18px/1.4 var(--sans);padding:13px 14px;min-height:52px;border:2px solid #4a4a5a;background:#fffdf8;color:var(--obsidian);border-radius:0}
+textarea{min-height:84px;resize:vertical}
+input.codein{font-family:var(--mono);font-size:26px;letter-spacing:.35em;text-transform:uppercase;text-align:center}
+.btn{display:block;width:100%;min-height:56px;margin-top:16px;background:var(--gold);color:var(--obsidian);font:900 18px/1.1 var(--sans);text-transform:uppercase;letter-spacing:.02em;padding:14px 20px;border:0;cursor:pointer}
+.btn:hover{background:var(--gold-hi)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--cream);border:2px solid #4a4a5a}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold-hi)}
+.row{display:flex;gap:10px}.row>.btn{flex:1}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,input:focus-visible,textarea:focus-visible,.die:focus-visible{outline:3px solid var(--gold-hi);outline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:10px 14px;background:transparent;border:2px solid #4a4a5a;color:var(--cream);font:500 16px/1.2 var(--sans);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--obsidian);font-weight:700}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.chip .tag{display:block;font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;color:var(--gold)}
+.chip[aria-pressed=true] .tag{color:var(--obsidian)}
+.bigcode{font:500 52px/1 var(--mono);letter-spacing:.25em;color:var(--gold);text-align:center;margin:10px 0 6px;padding-left:.25em}
+.err{color:#ff9a8f;font-weight:700;font-size:16px;margin:12px 0 0}
+.ok{color:var(--gold-hi);font-weight:700}
+.hide{display:none!important}
+/* track */
+.stepper{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:10px;margin-top:10px}
+.stepper button{min-height:56px;font:900 26px/1 var(--sans);background:transparent;color:var(--cream);border:2px solid #4a4a5a;cursor:pointer}
+.stepper output{font:900 56px/1 var(--sans);text-align:center;color:var(--gold)}
+.miles{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.miles li{display:flex;gap:12px;align-items:baseline;font-size:15px;color:var(--muted)}
+.miles li b{flex:none;width:34px;font:900 18px/1 var(--sans);color:var(--muted)}
+.miles li.got{color:var(--cream)}.miles li.got b{color:var(--gold)}
+/* roll */
+.die{display:block;margin:12px auto 0;width:min(220px,62vw);aspect-ratio:1;background:var(--cream);border:0;border-radius:22px;cursor:pointer;padding:16%;box-shadow:0 0 0 4px var(--gold),0 14px 40px rgba(212,175,55,.25)}
+.pips{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6%}
+.pip{border-radius:50%;background:var(--obsidian);visibility:hidden}
+.pip.on{visibility:visible}
+.die.spin{animation:spin .7s cubic-bezier(.3,.7,.4,1)}
+@keyframes spin{0%{transform:rotate(0) scale(1)}40%{transform:rotate(200deg) scale(.86)}100%{transform:rotate(360deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.die.spin{animation:none}}
+.rollsay{text-align:center;margin-top:22px;min-height:96px}
+.rollsay .n{font:900 64px/1 var(--sans);color:var(--gold)}
+.rollsay p{font-size:21px;font-weight:700;margin:8px 0 0}
+.hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hist span{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);font:700 17px/1 var(--sans);color:var(--cream)}
+.hist span:first-child{border-color:var(--gold);color:var(--gold)}
+/* walker */
+.steps{display:flex;gap:4px;margin:0 0 14px}
+.steps i{flex:1;height:6px;background:var(--line)}.steps i.on{background:var(--gold)}
+.stepname{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.cat{display:block;width:100%;text-align:left;min-height:56px;margin:0 0 8px;padding:12px 14px;background:transparent;border:2px solid #4a4a5a;color:var(--cream);cursor:pointer;font:400 15px/1.35 var(--sans)}
+.cat b{display:block;font:900 18px/1.1 var(--sans);text-transform:uppercase;letter-spacing:-.01em;margin-bottom:3px}
+.cat[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--obsidian)}
+.cat:disabled{opacity:.45;cursor:not-allowed}
+.cat .lock{display:block;font:500 12px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:5px;color:var(--gold)}
+.cat[aria-pressed=true] .lock{color:var(--obsidian)}
+.picked{list-style:none;padding:0;margin:0 0 12px}
+.picked li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;font-size:17px}
+.picked li span small{display:block;font-size:13px;color:var(--muted)}
+.picked li button{flex:none;min-width:48px;min-height:48px;background:transparent;border:2px solid #4a4a5a;color:var(--cream);font:700 14px/1 var(--sans);cursor:pointer;padding:0 10px}
+.count{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.kind{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kind .chip{text-align:center;padding:10px 6px;font-weight:700}
+.sub{border-left:4px solid var(--gold);padding:4px 0 4px 14px;margin:14px 0}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:17px;cursor:pointer;min-height:48px;padding:12px 14px;background:#f6efd9;color:var(--obsidian);margin-top:14px}
+.check input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--obsidian)}
+.ready{text-align:center;padding:22px 16px}
+.ready .big{font:900 96px/1 var(--sans);color:var(--gold);letter-spacing:-.04em}
+.ready .put{font-size:20px;font-weight:700;margin:8px 0 0}
+.sum{font-family:var(--mono);font-size:14px;color:var(--muted);line-height:1.7;margin:14px 0 0;text-align:left}
+.sum b{color:var(--cream);font-weight:500}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#12121c;border-top:2px solid var(--gold);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar .v{font:900 30px/1 var(--sans);color:var(--gold)}
+.bar .k{font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bar .t{text-align:right}.bar .t .v{color:var(--cream)}
+.saved li{font-size:16px}
+footer#constellation-nav{margin-bottom:0}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="wordmark" href="https://blkoutuk.com">BLKOUT<span>.</span></a><p class="mono"><span class="long">A Day In The Life · </span>28 Dec</p></div></nav>
+<header><div class="wrap">
+  <p class="mono">The Play Parlour · House of Care</p>
+  <h1>The 10s<span class="tender">the app for the day</span></h1>
+  <p class="housebadge hide" id="badge">House of <b id="badgeName"></b> · code <span class="code" id="badgeCode"></span></p>
+</div></header>
+<div class="tabs" role="tablist" aria-label="The 10s"><div class="wrap">
+  <button class="tab" role="tab" id="t-house" aria-controls="p-house" aria-selected="true">House</button>
+  <button class="tab" role="tab" id="t-roll" aria-controls="p-roll" aria-selected="false">Roll</button>
+  <button class="tab" role="tab" id="t-walker" aria-controls="p-walker" aria-selected="false">Walker</button>
+</div></div>
+<main><div class="wrap">
+
+<!-- HOUSE -->
+<section class="pane on" id="p-house" role="tabpanel" aria-labelledby="t-house">
+  <div id="joinbox">
+    <h2>Your house</h2>
+    <p class="lede" style="margin-top:12px">Name your house and get a short code. Everyone at your table uses the same code. No passwords, no email.</p>
+    <div class="card gold">
+      <h3>Start a house</h3>
+      <label class="lab" for="newName" style="margin-top:14px">House of…</label>
+      <input type="text" id="newName" maxlength="40" autocomplete="off" placeholder="Type your house name">
+      <p class="small" style="margin:12px 0 8px">Or pick one:</p>
+      <div class="chips" id="nameIdeas"></div>
+      <button class="btn" id="makeHouse">Get our code</button>
+    </div>
+    <div class="card">
+      <h3>Already have a code?</h3>
+      <label class="lab" for="joinCode" style="margin-top:14px">Your house code</label>
+      <input type="text" id="joinCode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <label class="lab" for="joinName" style="margin-top:14px">House of…</label>
+      <input type="text" id="joinName" maxlength="40" autocomplete="off" placeholder="Your house name">
+      <button class="btn ghost" id="joinHouse">Join this house</button>
+    </div>
+    <p class="err hide" id="joinErr" role="alert"></p>
+  </div>
+
+  <div id="housebox" class="hide">
+    <div class="card gold" style="text-align:center">
+      <p class="mono" style="margin:0">House of</p>
+      <h2 id="hName" style="margin-top:6px"></h2>
+      <div class="bigcode" id="hCode"></div>
+      <p class="small" style="margin:0">Share this code with everyone at your table.</p>
+    </div>
+    <div class="card">
+      <h3>Your track</h3>
+      <p class="small" style="margin:8px 0 0">Keep this in step with your board. Each walker's readiness is added here when you save.</p>
+      <div class="stepper"><button id="trackDown" aria-label="Take one off the track">−</button><output id="track" aria-live="polite">0</output><button id="trackUp" aria-label="Add one to the track">+</button></div>
+      <ul class="miles" id="miles"></ul>
+    </div>
+    <div class="card" id="savedCard">
+      <h3>Your walkers</h3>
+      <p class="small" style="margin:8px 0 10px">Everyone in the house walks before anyone walks twice.</p>
+      <ul class="picked saved" id="savedList"></ul>
+      <div id="pendingBox" class="hide">
+        <p class="err" style="margin-top:0">Some walkers are kept on this phone and not yet sent.</p>
+        <button class="btn ghost" id="retryAll">Try sending them again</button>
+      </div>
+    </div>
+    <button class="btn ghost" id="leave">Not your house? Change</button>
+  </div>
+</section>
+
+<!-- ROLL -->
+<section class="pane" id="p-roll" role="tabpanel" aria-labelledby="t-roll">
+  <h2>Roll</h2>
+  <p class="lede" style="margin-top:12px">Tap the die on your turn.</p>
+  <button class="die" id="die" aria-label="Roll the die"><div class="pips" id="pips"></div></button>
+  <div class="rollsay" aria-live="polite" id="rollsay"><p class="small" style="font-weight:400">Your number shows here.</p></div>
+  <div class="card">
+    <p class="count" style="margin:0">This session's rolls, newest first</p>
+    <div class="hist" id="hist"><span class="small" style="width:auto;border:0;color:var(--muted);font-weight:400">None yet.</span></div>
+  </div>
+</section>
+
+<!-- WALKER -->
+<section class="pane" id="p-walker" role="tabpanel" aria-labelledby="t-walker">
+  <div id="needHouse" class="card gold">
+    <h3>First, your house</h3>
+    <p style="margin:10px 0 0">Your walker walks for a house. Start or join one, then come back.</p>
+    <button class="btn" id="goHouse">Go to your house</button>
+  </div>
+  <div id="builder" class="hide">
+    <div class="steps" id="steps"></div>
+    <div id="stepBody"></div>
+    <p class="err hide" id="wErr" role="alert"></p>
+    <div class="row" id="navRow">
+      <button class="btn ghost" id="back">Back</button>
+      <button class="btn" id="next">Next</button>
+    </div>
+  </div>
+  <div id="done" class="hide"></div>
+</section>
+</div></main>
+
+<div class="bar hide" id="bar" aria-live="polite"><div class="wrap">
+  <div><div class="k">Readiness</div><div class="v" id="barR">0</div></div>
+  <div class="t"><div class="k">Tokens to chip in</div><div class="v" id="barT">0</div></div>
+</div></div>
+
+<script>
+const SUPABASE_URL = 'https://bgjengudzfickgomjqmz.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_cpUwnfcJuvnjrJjmLdZpXw_jJIOa8aB';
+const H = { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON };
+const $ = id => document.getElementById(id);
+const el = (tag, props={}, kids=[]) => { const n = document.createElement(tag); Object.assign(n, props); for (const k of [].concat(kids)) n.append(k); return n; };
+
+/* The game, from playtest-house-of-care/make_printables.py and SPEC.md (18 Dec 2026) */
+const STYLES = ["Pageant gown","Afro and gold hoops","Fur stole","Platform boots","Sequin jumpsuit","Tiara","Silk headwrap","Statement shades","Velvet suit","Feather fan","Opera gloves","Kente stole","Bamboo earrings","Patent heels","Cropped bomber","Beaded braids","Cowrie choker","Gold chain"];
+const CATEGORIES = [
+  {name:"First Time Walk", what:"Your first walk ever. Everyone in the room is your hype crew.", need:0, match:["Statement shades","Cropped bomber","Gold chain"]},
+  {name:"Face", what:"Serve with your expression only.", need:0, match:["Statement shades","Tiara","Bamboo earrings"]},
+  {name:"Runway", what:"Walk it like a pageant stage.", need:0, match:["Platform boots","Patent heels","Velvet suit"]},
+  {name:"Hands", what:"Hands performance, standing or seated.", need:0, match:["Opera gloves","Feather fan","Gold chain"]},
+  {name:"Best Dressed from the Table", what:"Style yourself with style cards and props.", need:0, match:["Sequin jumpsuit","Kente stole","Silk headwrap"]},
+  {name:"Taught Today", what:"Perform a move someone taught you this session, with your teacher beside you.", need:0, match:["Cropped bomber","Platform boots","Beaded braids"]},
+  {name:"House Walk", what:"The whole house walks together.", need:15, match:["Kente stole","Cowrie choker","Afro and gold hoops"]},
+  {name:"Pageant Glamour", what:"A tribute to the 1970s pageant queens.", need:30, match:["Pageant gown","Tiara","Fur stole"]},
+  {name:"Old Way", what:"Sharp lines, poses and precision: vogue as it began.", need:0, match:["Velvet suit","Silk headwrap","Beaded braids"]},
+];
+const STANDARD_MOVES = ["Catwalk","Duckwalk","Hand performance","Spin","Dip","Floor work","Pose"];
+const MILESTONES = [[15,"The House Kitchen","House Walk opens. Routines grow to 5 moves."],[30,"The Rehearsal Space","Pageant Glamour opens. Routines grow to 6 moves."],[45,"The Dressing Room","Walkers wear a 3rd costume piece."],[50,"The Ballroom","Your house opens a category at the virtual ball."]];
+const NAME_IDEAS = ["Plenty","Opulence","Velvet Hour","Cowrie","Golden Hoops"];
+const maxMoves = t => t >= 30 ? 6 : t >= 15 ? 5 : 4;
+const maxCostume = t => t >= 45 ? 3 : 2;
+
+/* Readiness and token cost.
+   Readiness: standard move 1, earned or bespoke move 3, style card worn 2, bespoke piece 1,
+   story the house agrees is told with heart +2; then x2 for two styles matching the category, x3 for three.
+   Tokens: standard 1, earned 0, bespoke move 2, style card 0, bespoke piece 2. */
+function score(w){
+  let moves=0, costume=0, cost=0;
+  for (const m of w.moves){ if (m.type==='standard'){ moves+=1; cost+=1; } else if (m.type==='earned'){ moves+=3; } else { moves+=3; cost+=2; } }
+  for (const c of w.costume){ if (c.type==='style'){ costume+=2; } else { costume+=1; cost+=2; } }
+  const story = (w.heart && w.story.trim()) ? 2 : 0;
+  const cat = CATEGORIES.find(c=>c.name===w.category);
+  const matches = cat ? w.costume.filter(c=>c.type==='style' && cat.match.includes(c.name)).length : 0;
+  const mult = matches>=3 ? 3 : matches===2 ? 2 : 1;
+  const base = moves+costume+story;
+  return {moves, costume, story, base, matches, mult, total: base*mult, cost};
+}
+
+/* Storage */
+const KEY='the10s.v1';
+const S = Object.assign({house:null, track:0, saved:[], pending:[], teachers:[]}, JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const rolls = JSON.parse(sessionStorage.getItem('the10s.rolls')||'[]');
+
+function rnd(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+const CODE_LETTERS='BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so codes never spell words
+const newCode = () => Array.from({length:4},()=>CODE_LETTERS[rnd(CODE_LETTERS.length)]).join('');
+const cleanName = s => s.trim().replace(/^house\s+of\s+/i,'').replace(/\s+/g,' ');
+
+/* Tabs */
+const TABS=['house','roll','walker'];
+function show(t){ TABS.forEach(x=>{ $('t-'+x).setAttribute('aria-selected', x===t); $('p-'+x).classList.toggle('on', x===t); });
+  $('bar').classList.toggle('hide', !(t==='walker' && S.house && W && !doneShown)); window.scrollTo({top:0}); if (t==='walker') renderWalker(); }
+TABS.forEach(x=>$('t-'+x).addEventListener('click',()=>show(x)));
+$('goHouse').addEventListener('click',()=>show('house'));
+
+/* House */
+NAME_IDEAS.forEach(n=>{ const b=el('button',{className:'chip',type:'button',textContent:'House of '+n}); b.addEventListener('click',()=>{ $('newName').value=n; }); $('nameIdeas').append(b); });
+function joinErr(m){ $('joinErr').textContent=m; $('joinErr').classList.remove('hide'); }
+$('makeHouse').addEventListener('click',()=>{ const n=cleanName($('newName').value); if(!n) return joinErr('Type a house name, or pick one.'); S.house={name:n, code:newCode()}; S.track=0; S.saved=[]; save(); renderHouse(); });
+$('joinCode').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); });
+$('joinHouse').addEventListener('click',()=>{ const c=$('joinCode').value, n=cleanName($('joinName').value);
+  if(c.length!==4) return joinErr('A house code is 4 letters.'); if(!n) return joinErr('Add your house name too, so your walkers carry it.');
+  S.house={name:n, code:c}; S.track=0; S.saved=[]; save(); renderHouse(); });
+$('leave').addEventListener('click',()=>{ if(!confirm('Leave House of '+S.house.name+' on this phone? Walkers already sent stay sent.')) return; S.house=null; save(); renderHouse(); });
+$('trackUp').addEventListener('click',()=>{ S.track=Math.min(99,S.track+1); save(); renderHouse(); });
+$('trackDown').addEventListener('click',()=>{ S.track=Math.max(0,S.track-1); save(); renderHouse(); });
+function renderHouse(){
+  const h=S.house; $('joinErr').classList.add('hide');
+  $('joinbox').classList.toggle('hide', !!h); $('housebox').classList.toggle('hide', !h); $('badge').classList.toggle('hide', !h);
+  $('needHouse').classList.toggle('hide', !!h); $('builder').classList.toggle('hide', !h);
+  if(!h) return;
+  $('hName').textContent=h.name; $('hCode').textContent=h.code; $('badgeName').textContent=h.name; $('badgeCode').textContent=h.code;
+  $('track').textContent=S.track;
+  $('miles').replaceChildren(...MILESTONES.map(([n,t,d])=>el('li',{className:S.track>=n?'got':''},[el('b',{textContent:n}), el('span',{textContent:t+'. '+d})])));
+  const list=[...S.saved.map(w=>({w,sent:true})), ...S.pending.filter(w=>w.house_code===h.code).map(w=>({w,sent:false}))];
+  $('savedList').replaceChildren(...(list.length? list.map(({w,sent})=>el('li',{},[el('span',{},[w.walker_name, el('small',{textContent:w.category+' · readiness '+w.readiness+(sent?'':' · on this phone, not sent yet')})])])) : [el('li',{},[el('span',{className:'small',textContent:'No walkers yet. Build one in the Walker tab.'})])]));
+  $('pendingBox').classList.toggle('hide', !S.pending.length);
+}
+
+/* Roll */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+for(let i=0;i<9;i++) $('pips').append(el('i',{className:'pip'}));
+function face(n){ [...$('pips').children].forEach((p,i)=>p.classList.toggle('on', PIPS[n].includes(i))); }
+face(6);
+function renderHist(){ if(!rolls.length) return; $('hist').replaceChildren(...rolls.slice(0,30).map(n=>el('span',{textContent:n}))); }
+let rolling=false;
+$('die').addEventListener('click',()=>{
+  if(rolling) return; rolling=true;
+  const n=rnd(6)+1, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finish=()=>{ face(n); rolling=false; rolls.unshift(n); sessionStorage.setItem('the10s.rolls',JSON.stringify(rolls.slice(0,100))); renderHist();
+    $('rollsay').replaceChildren(el('div',{className:'n',textContent:n}), el('p',{textContent:'Move '+n+' square'+(n>1?'s':'')+'.'})); };
+  if(reduce) return finish();
+  $('die').classList.remove('spin'); void $('die').offsetWidth; $('die').classList.add('spin');
+  $('rollsay').replaceChildren(el('p',{className:'small',textContent:'Rolling…'}));
+  let k=0; const iv=setInterval(()=>{ face(rnd(6)+1); if(++k>=7){ clearInterval(iv); finish(); } },95);
+});
+
+/* Walker builder */
+const blank = () => ({name:'', category:'', moves:[], costume:[], story:'', heart:false, consent:false});
+let W = JSON.parse(localStorage.getItem('the10s.draft')||'null') || blank();
+let step = 0, doneShown=false, adding=null; // adding: null | 'standard' | 'earned' | 'bespoke' | 'piece'
+const STEPS=['Who walks','Category','Moves','Costume','Their story','Ready'];
+const keep = () => localStorage.setItem('the10s.draft', JSON.stringify(W));
+function wErr(m){ $('wErr').textContent=m; $('wErr').classList.remove('hide'); }
+function updateBar(){ const s=score(W); $('barR').textContent = s.mult>1 ? s.base+' ×'+s.mult+' = '+s.total : s.total; $('barT').textContent=s.cost; }
+
+function renderWalker(){
+  if(!S.house || doneShown) return;
+  $('wErr').classList.add('hide');
+  $('steps').replaceChildren(...STEPS.map((_,i)=>el('i',{className:i<=step?'on':''})));
+  const body=[el('p',{className:'stepname',textContent:'Step '+(step+1)+' of '+STEPS.length+' · '+STEPS[step]})];
+  const cat=CATEGORIES.find(c=>c.name===W.category);
+  if(step===0){
+    body.push(el('h2',{textContent:"Who's walking?"}));
+    const inp=el('input',{type:'text',id:'wName',maxLength:40,value:W.name,autocomplete:'off',placeholder:"Walker's name"});
+    inp.addEventListener('input',()=>{ W.name=inp.value; keep(); });
+    body.push(el('p',{className:'small',style:'margin:12px 0 14px',textContent:'One walker per house each ball. Everyone walks before anyone walks twice.'}), el('label',{className:'lab',htmlFor:'wName',textContent:"Walker's name"}), inp);
+  }
+  if(step===1){
+    body.push(el('h2',{textContent:'Pick a category',style:'margin-bottom:14px'}));
+    for(const c of CATEGORIES){
+      const locked=S.track<c.need;
+      const b=el('button',{className:'cat',type:'button',disabled:locked},[el('b',{textContent:c.name}), c.what, el('span',{className:'lock',textContent: locked ? 'Opens when your house reaches '+c.need : 'Matching styles: '+c.match.join(', ')})]);
+      b.setAttribute('aria-pressed', W.category===c.name);
+      b.addEventListener('click',()=>{ W.category=c.name; keep(); renderWalker(); });
+      body.push(b);
+    }
+  }
+  if(step===2){
+    const max=maxMoves(S.track);
+    body.push(el('h2',{textContent:'The routine'}), el('p',{className:'small',style:'margin:10px 0 12px',textContent:'Up to '+max+' moves'+(max<6?' (more as your house rises: 5 at 15, 6 at 30)':'')+'. Standard 1 token · earned free · bespoke 2.'}));
+    body.push(el('p',{className:'count',textContent:W.moves.length+' of '+max+' moves'}));
+    const ul=el('ul',{className:'picked'});
+    W.moves.forEach((m,i)=>{ const x=el('button',{type:'button',textContent:'Remove','aria-label':'Remove '+m.name}); x.addEventListener('click',()=>{ W.moves.splice(i,1); keep(); renderWalker(); });
+      const note = m.type==='standard' ? 'Standard · readiness 1 · 1 token' : m.type==='earned' ? 'Earned, taught by '+m.teacher+' · readiness 3 · free' : 'Bespoke'+(m.description?': '+m.description:'')+' · readiness 3 · 2 tokens';
+      ul.append(el('li',{},[el('span',{},[m.name, el('small',{textContent:note})]), x])); });
+    if(W.moves.length) body.push(ul);
+    if(W.moves.length<max) body.push(...addMoveUI());
+  }
+  if(step===3){
+    const max=maxCostume(S.track);
+    body.push(el('h2',{textContent:'The costume'}), el('p',{className:'small',style:'margin:10px 0 12px',textContent:'Up to '+max+' pieces'+(max<3?' (a 3rd at 45)':'')+'. Style cards you hold are free; a bespoke piece is 2 tokens. Wear two styles that match '+(W.category||'the category')+' for ×2, three for ×3.'}));
+    body.push(el('p',{className:'count',textContent:W.costume.length+' of '+max+' pieces'}));
+    const ul=el('ul',{className:'picked'});
+    W.costume.forEach((c,i)=>{ const x=el('button',{type:'button',textContent:'Remove','aria-label':'Remove '+c.name}); x.addEventListener('click',()=>{ W.costume.splice(i,1); keep(); renderWalker(); });
+      const m=cat && c.type==='style' && cat.match.includes(c.name);
+      ul.append(el('li',{},[el('span',{},[c.name, el('small',{textContent: c.type==='style' ? 'Style card · readiness 2 · free'+(m?' · matches':'') : 'Bespoke piece · readiness 1 · 2 tokens'})]), x])); });
+    if(W.costume.length) body.push(ul);
+    if(W.costume.length<max){
+      body.push(el('p',{className:'lab',textContent:'Tap a style card you hold'}));
+      const chips=el('div',{className:'chips'});
+      for(const s of STYLES){ const on=W.costume.some(c=>c.type==='style'&&c.name===s); const m=cat&&cat.match.includes(s);
+        const b=el('button',{className:'chip',type:'button',disabled:on},[s].concat(m?[el('span',{className:'tag',textContent:'Matches'})]:[]));
+        b.addEventListener('click',()=>{ W.costume.push({type:'style',name:s,matches:!!m}); keep(); renderWalker(); }); chips.append(b); }
+      body.push(chips);
+      if(adding==='piece'){
+        const inp=el('input',{type:'text',maxLength:40,placeholder:'Name the piece',id:'pieceName'});
+        const ok=el('button',{className:'btn',type:'button',textContent:'Add this piece'});
+        ok.addEventListener('click',()=>{ const n=inp.value.trim(); if(!n) return wErr('Give the piece a name.'); W.costume.push({type:'bespoke',name:n}); adding=null; keep(); renderWalker(); });
+        body.push(el('div',{className:'sub'},[el('label',{className:'lab',htmlFor:'pieceName',textContent:'A bespoke piece: what is it?'}), inp, ok]));
+      } else {
+        const b=el('button',{className:'btn ghost',type:'button',textContent:'Add a bespoke piece (2 tokens)'}); b.addEventListener('click',()=>{ adding='piece'; renderWalker(); }); body.push(b);
+      }
+    }
+  }
+  if(step===4){
+    body.push(el('h2',{textContent:'Their story'}), el('p',{className:'small',style:'margin:10px 0 14px',textContent:'One line. The host reads it as they walk.'}));
+    const ta=el('textarea',{id:'story',maxLength:200,value:W.story,placeholder:'Who are they walking for?'});
+    ta.addEventListener('input',()=>{ W.story=ta.value; keep(); updateBar(); });
+    const cb=el('input',{type:'checkbox',checked:W.heart}); cb.addEventListener('change',()=>{ W.heart=cb.checked; keep(); updateBar(); });
+    body.push(el('label',{className:'lab',htmlFor:'story',textContent:'The story in a line'}), ta, el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'The house agrees: told with heart.'}),' +2 readiness'])]));
+  }
+  if(step===5){
+    const s=score(W);
+    body.push(el('div',{className:'card gold ready'},[
+      el('p',{className:'mono',style:'margin:0',textContent:W.name+' · '+W.category}),
+      el('div',{className:'big',textContent:s.total}),
+      el('p',{className:'put',textContent:'Put '+s.total+' token'+(s.total===1?'':'s')+' on your track.'}),
+      el('div',{className:'sum'},[
+        el('div',{},['Moves ', el('b',{textContent:s.moves})]),
+        el('div',{},['Costume ', el('b',{textContent:s.costume})]),
+        el('div',{},['Story ', el('b',{textContent:s.story})]),
+        el('div',{},['Matching styles ', el('b',{textContent:s.matches+' → ×'+s.mult})]),
+        el('div',{},['(', el('b',{textContent:s.moves+' + '+s.costume+' + '+s.story}), ') × '+s.mult+' = ', el('b',{textContent:s.total})]),
+        el('div',{},['Tokens the house chips in ', el('b',{textContent:s.cost})])
+      ])]));
+    body.push(el('p',{className:'small',textContent:'The bank never runs dry. What you give comes back as style cards, moves and your house\u2019s rise.'}));
+    const cb=el('input',{type:'checkbox',checked:W.consent}); cb.addEventListener('change',()=>{ W.consent=cb.checked; keep(); });
+    body.push(el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'Yes, show this walker at the virtual ball.'}),' Unticked, it is never shown.'])]));
+  }
+  $('stepBody').replaceChildren(...body);
+  $('back').classList.toggle('hide', step===0);
+  $('next').textContent = step===STEPS.length-1 ? 'Save this walker' : 'Next';
+  $('next').disabled=false;
+  updateBar();
+  $('bar').classList.toggle('hide', !$('p-walker').classList.contains('on'));
+}
+
+function addMoveUI(){
+  const out=[el('p',{className:'lab',textContent:'Add a move'})];
+  const kinds=el('div',{className:'kind'});
+  [['standard','Standard','1 token'],['earned','Earned','free'],['bespoke','Bespoke','2 tokens']].forEach(([k,t,c])=>{
+    const b=el('button',{className:'chip',type:'button'},[t, el('span',{className:'tag',textContent:c})]); b.setAttribute('aria-pressed', adding===k);
+    b.addEventListener('click',()=>{ adding = adding===k ? null : k; renderWalker(); }); kinds.append(b); });
+  out.push(kinds);
+  if(adding==='standard'){
+    const chips=el('div',{className:'chips'});
+    STANDARD_MOVES.forEach(m=>{ const b=el('button',{className:'chip',type:'button',textContent:m}); b.addEventListener('click',()=>{ W.moves.push({type:'standard',name:m}); adding=null; keep(); renderWalker(); }); chips.append(b); });
+    out.push(el('div',{className:'sub'},[el('p',{className:'lab',textContent:'Tap the move'}), chips]));
+  }
+  if(adding==='earned'){
+    let moveName='';
+    const mv=el('input',{type:'text',maxLength:40,placeholder:'Or type the move',id:'emove'});
+    const chips=el('div',{className:'chips',style:'margin-bottom:10px'});
+    STANDARD_MOVES.forEach(m=>{ const b=el('button',{className:'chip',type:'button',textContent:m}); b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>{ moveName=m; mv.value=m; [...chips.children].forEach(c=>c.setAttribute('aria-pressed', c===b)); }); chips.append(b); });
+    const tch=el('input',{type:'text',maxLength:40,placeholder:'Teacher, type your name',id:'eteacher'});
+    const known=el('div',{className:'chips',style:'margin-top:10px'});
+    S.teachers.slice(0,8).forEach(t=>{ const b=el('button',{className:'chip',type:'button',textContent:t}); b.addEventListener('click',()=>{ tch.value=t; }); known.append(b); });
+    const ok=el('button',{className:'btn',type:'button',textContent:'I taught this move'});
+    ok.addEventListener('click',()=>{ const n=(mv.value||moveName).trim(), t=tch.value.trim();
+      if(!n) return wErr('Which move was taught?'); if(!t) return wErr('The teacher confirms by adding their name.');
+      W.moves.push({type:'earned',name:n,teacher:t}); if(!S.teachers.includes(t)){ S.teachers.unshift(t); save(); } adding=null; keep(); renderWalker(); });
+    out.push(el('div',{className:'sub'},[el('p',{className:'lab',textContent:'Which move was taught?'}), chips, mv,
+      el('p',{className:'lab',style:'margin-top:16px',textContent:'Hand the phone to the teacher'}), el('p',{className:'small',style:'margin:0 0 8px',textContent:'Teaching really happens: the person who taught it confirms with their name.'}), tch, known, ok]));
+  }
+  if(adding==='bespoke'){
+    const n=el('input',{type:'text',maxLength:40,placeholder:'Name it',id:'bname'});
+    const d=el('input',{type:'text',maxLength:80,placeholder:'A few words: what does it look like?',id:'bdesc',style:'margin-top:10px'});
+    const ok=el('button',{className:'btn',type:'button',textContent:'Add this move'});
+    ok.addEventListener('click',()=>{ const nm=n.value.trim(); if(!nm) return wErr('Give the move a name.'); W.moves.push({type:'bespoke',name:nm,description:d.value.trim()}); adding=null; keep(); renderWalker(); });
+    out.push(el('div',{className:'sub'},[el('label',{className:'lab',htmlFor:'bname',textContent:'Invent it, name it'}), n, d, ok]));
+  }
+  return out;
+}
+
+$('back').addEventListener('click',()=>{ adding=null; step=Math.max(0,step-1); renderWalker(); window.scrollTo({top:0}); });
+$('next').addEventListener('click',async()=>{
+  if(step===0 && !W.name.trim()) return wErr("Add the walker's name.");
+  if(step===1 && !W.category) return wErr('Pick a category.');
+  if(step===1 && S.track < CATEGORIES.find(c=>c.name===W.category).need) return wErr('That category is not open to your house yet.');
+  if(step===2 && !W.moves.length) return wErr('Add at least one move.');
+  if(step===2 && W.moves.length>maxMoves(S.track)) return wErr('That is more moves than your house has opened. Remove one.');
+  if(step===3 && W.costume.length>maxCostume(S.track)) return wErr('That is more pieces than your house has opened. Remove one.');
+  if(step<STEPS.length-1){ adding=null; step++; renderWalker(); window.scrollTo({top:0}); return; }
+  await submit();
+});
+
+function rowFor(w){ const s=score(w); return { house_code:S.house.code, house_name:S.house.name, walker_name:w.name.trim(), category:w.category,
+  moves:w.moves, costume:w.costume.map(c=>c.type==='style'?{type:'style',name:c.name,matches:!!CATEGORIES.find(k=>k.name===w.category)?.match.includes(c.name)}:c),
+  story:w.story.trim()||null, readiness:s.total, consent:!!w.consent }; }
+async function send(row){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/the_10s_walkers',{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+  if(!r.ok) throw new Error('save '+r.status);
+}
+async function submit(){
+  const row=rowFor(W); $('next').disabled=true; $('next').textContent='Saving…';
+  let sent=true; try { await send(row); } catch(e){ sent=false; }
+  if(sent) S.saved.push(row); else S.pending.push(row);
+  S.track=Math.min(99,S.track+row.readiness); save();
+  W=blank(); step=0; adding=null; localStorage.removeItem('the10s.draft');
+  doneShown=true; $('builder').classList.add('hide'); $('bar').classList.add('hide');
+  const again=el('button',{className:'btn',type:'button',textContent:'Build the next walker'});
+  again.addEventListener('click',()=>{ doneShown=false; $('done').classList.add('hide'); $('builder').classList.remove('hide'); renderWalker(); show('walker'); });
+  const kids = sent
+    ? [el('h2',{textContent:'Saved.'}), el('p',{style:'margin-top:12px',textContent:row.walker_name+' is in for House of '+row.house_name+'.'})]
+    : [el('h2',{textContent:'Kept on this phone.'}), el('p',{style:'margin-top:12px',textContent:"We couldn't send "+row.walker_name+" just now, so they are saved on this phone. Nothing is lost. Try again from your House tab when there's signal."})];
+  kids.push(el('p',{className:'put',style:'font-weight:700;font-size:20px',textContent:'Put '+row.readiness+' on your track. Your track here now reads '+S.track+'.'}));
+  if(!sent){ const r=el('button',{className:'btn ghost',type:'button',textContent:'Try again now'}); r.addEventListener('click',retryAll); kids.push(r); }
+  kids.push(again);
+  $('done').replaceChildren(el('div',{className:'card gold'},kids)); $('done').classList.remove('hide');
+  renderHouse(); window.scrollTo({top:0});
+}
+async function retryAll(){
+  const left=[]; for(const row of S.pending){ try{ await send(row); S.saved.push(row); } catch(e){ left.push(row); } }
+  const n=S.pending.length-left.length; S.pending=left; save(); renderHouse();
+  alert(left.length ? (n? n+' sent. ':'')+left.length+" still on this phone. We'll keep them safe; try again in a moment." : 'All sent.');
+}
+$('retryAll').addEventListener('click',retryAll);
+
+renderHouse(); renderHist();
+if(location.hash==='#roll') show('roll'); else if(location.hash==='#walker') show('walker');
+</script>
+<!-- constellation-nav:start (source: blkout/platform/packages/constellation-nav/fragment.html; sync with sync.mjs, don't edit in place) -->
+<footer id="constellation-nav" aria-label="The BLKOUT constellation">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+#constellation-nav{background:#0a0a14;color:#f5f1e8;font-family:'Work Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:400;font-style:normal;letter-spacing:normal;background-image:none;position:relative;isolation:isolate;z-index:1;padding:2.25rem 1.25rem 1.75rem;border-top:1px solid rgba(212,175,55,.35);line-height:1.45;text-align:left}
+#constellation-nav *{box-sizing:border-box}
+#constellation-nav a{text-decoration:none;border:0}
+#constellation-nav a:focus-visible{outline:2px solid #FFD700;outline-offset:3px}
+#constellation-nav .cx-wrap{max-width:72rem;margin:0 auto}
+#constellation-nav .cx-kicker{margin:0 0 1rem;font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.6875rem;letter-spacing:.3em;text-transform:uppercase;color:#D4AF37;font-weight:500}
+#constellation-nav .cx-sites{list-style:none;margin:0 0 1.75rem;padding:0;display:flex;flex-wrap:wrap;gap:.9rem 1.5rem}
+#constellation-nav .cx-sites li{flex:1 1 13rem;max-width:20rem}
+#constellation-nav .cx-sites a{color:#f5f1e8;text-decoration:none;font-weight:700;font-size:.98rem}
+#constellation-nav .cx-sites a:hover,#constellation-nav .cx-sites a:focus{color:#FFD700;text-decoration:underline}
+#constellation-nav .cx-sites span{display:block;color:#a8a195;font-size:.82rem;font-weight:400}
+#constellation-nav .cx-doors{list-style:none;margin:0 0 1.5rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.88rem}
+#constellation-nav .cx-doors a{color:#D4AF37;text-decoration:none}
+#constellation-nav .cx-doors a:hover,#constellation-nav .cx-doors a:focus{color:#FFD700;text-decoration:underline}
+#constellation-nav .cx-legal{margin:0;padding-top:1rem;border-top:1px solid rgba(245,241,232,.12);font-size:.78rem;color:#a8a195}
+#constellation-nav .cx-legal p{margin:0}
+#constellation-nav .cx-links{list-style:none;margin:0 0 .85rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem .8rem;font-size:.8rem}
+#constellation-nav .cx-links a{color:rgba(245,241,232,.85);text-decoration:none;font-weight:400}
+#constellation-nav .cx-legal p a{color:#a8a195;text-decoration:underline}
+#constellation-nav .cx-links a{text-decoration:none}
+#constellation-nav .cx-legal a:hover,#constellation-nav .cx-legal a:focus{color:#FFD700;text-decoration:underline}
+</style>
+<div class="cx-wrap">
+<p class="cx-kicker">The BLKOUT constellation</p>
+<ul class="cx-sites">
+<li><a href="https://blkoutuk.com/">BLKOUT</a><span>Who we are, and how to join</span></li>
+<li><a href="https://events.blkoutuk.com/">Events</a><span>What's on, across the UK</span></li>
+<li><a href="https://voices.blkoutuk.com/">Voices</a><span>Essays and long reads</span></li>
+<li><a href="https://news.blkoutuk.com/">News</a><span>Community news</span></li>
+<li><a href="https://critical.blkoutuk.com/">Critical Frequency</a><span>Research and campaigns</span></li>
+<li><a href="https://blkoutuk.com/mental-health">Mental health</a><span>Our approach, and where to start</span></li>
+<li><a href="https://compass.blkoutuk.com/">Ivor's Compass</a><span>Ivor Cummings' story, made personal</span></li>
+<li><a href="https://comms.blkoutuk.com/discover">Discover</a><span>Newsletters and campaigns</span></li>
+<li><a href="https://commons.blkoutuk.com/">The Commons</a><span>Tools and kits we share</span></li>
+<li><a href="https://oomf.blkoutuk.com/">BLKOUT Heroes</a><span>An interactive Afrofuturist comic</span></li>
+<li><a href="https://blkouthub.com/">BLKOUTHUB</a><span>The members' space</span></li>
+</ul>
+<p class="cx-kicker">BLKOUT Local: 15 doors open so&nbsp;far</p>
+<ul class="cx-doors">
+<li><a href="https://events.blkoutuk.com/birmingham/">Birmingham</a></li>
+<li><a href="https://events.blkoutuk.com/brent/">Brent</a></li>
+<li><a href="https://events.blkoutuk.com/camden/">Camden</a></li>
+<li><a href="https://events.blkoutuk.com/croydon/">Croydon</a></li>
+<li><a href="https://events.blkoutuk.com/enfield/">Enfield</a></li>
+<li><a href="https://events.blkoutuk.com/hackney/">Hackney</a></li>
+<li><a href="https://events.blkoutuk.com/haringey/">Haringey</a></li>
+<li><a href="https://events.blkoutuk.com/islington/">Islington</a></li>
+<li><a href="https://events.blkoutuk.com/lambeth/">Lambeth</a></li>
+<li><a href="https://events.blkoutuk.com/lewisham/">Lewisham</a></li>
+<li><a href="https://events.blkoutuk.com/newham/">Newham</a></li>
+<li><a href="https://events.blkoutuk.com/southwark/">Southwark</a></li>
+<li><a href="https://events.blkoutuk.com/tower-hamlets/">Tower Hamlets</a></li>
+<li><a href="https://events.blkoutuk.com/waltham-forest/">Waltham Forest</a></li>
+<li><a href="https://events.blkoutuk.com/westminster/">Westminster</a></li>
+</ul>
+<div class="cx-legal">
+<ul class="cx-links">
+<li><a href="https://sendfox.com/form/3zpwee/1wj276">Get the monthly letter</a></li>
+<li><a href="https://instagram.com/blkoutuk">Instagram</a></li>
+<li><a href="https://blkoutuk.com/year-one">Our annual report</a></li>
+</ul>
+<p>BLKOUT Creative Ltd, the Black Queer Men's Liberation Collective. A community benefit society, FCA register no. RS009639. <a href="https://blkoutuk.com/governance">Governance</a> · <a href="https://blkoutuk.com/privacy">Privacy</a> · <a href="https://blkoutuk.com/terms">Terms</a></p>
+</div>
+</div>
+</footer>
+<!-- constellation-nav:end -->
+</body>
+</html>
