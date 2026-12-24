@@ -74,7 +74,7 @@ input.codein{font-family:var(--mono);font-size:26px;letter-spacing:.35em;text-tr
 .miles li b{flex:none;width:34px;font:900 18px/1 var(--sans);color:var(--muted)}
 .miles li.got{color:var(--cream)}.miles li.got b{color:var(--gold)}
 /* roll */
-.die{display:block;margin:12px auto 0;width:min(220px,62vw);aspect-ratio:1;background:var(--cream);border:0;border-radius:22px;cursor:pointer;padding:16%;box-shadow:0 0 0 4px var(--gold),0 14px 40px rgba(212,175,55,.25)}
+.die{display:block;margin:12px auto 0;scroll-margin-top:84px;width:min(150px,42vw);aspect-ratio:1;background:var(--cream);border:0;border-radius:22px;cursor:pointer;padding:16%;box-shadow:0 0 0 4px var(--gold),0 14px 40px rgba(212,175,55,.25)}
 .pips{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6%}
 .pip{border-radius:50%;background:var(--obsidian);visibility:hidden}
 .pip.on{visibility:visible}
@@ -124,8 +124,8 @@ footer#constellation-nav{margin-bottom:0}
 <body>
 <nav><div class="wrap"><a class="wordmark" href="https://blkoutuk.com">BLKOUT<span>.</span></a><p class="mono"><span class="long">A Day In The Life · </span>28 Dec</p></div></nav>
 <header><div class="wrap">
-  <p class="mono">The Play Parlour · House of Care</p>
-  <h1>The 10s<span class="tender">the app for the day</span></h1>
+  <p class="mono">The Play Parlour</p>
+  <h1>The 10<span style="text-transform:none">s</span><span class="tender">the house that YOU built</span></h1>
   <p class="housebadge hide" id="badge">House of <b id="badgeName"></b> · code <span class="code" id="badgeCode"></span></p>
 </div></header>
 <div class="tabs" role="tablist" aria-label="The 10s"><div class="wrap">
@@ -139,17 +139,17 @@ footer#constellation-nav{margin-bottom:0}
 <section class="pane on" id="p-house" role="tabpanel" aria-labelledby="t-house">
   <div id="joinbox">
     <h2>Your house</h2>
-    <p class="lede" style="margin-top:12px">Name your house and get a short code. Everyone at your table uses the same code. No passwords, no email.</p>
+    <p class="lede" style="margin-top:12px">One phone between you. Name your house and start rolling. No passwords, no email.</p>
     <div class="card gold">
       <h3>Start a house</h3>
       <label class="lab" for="newName" style="margin-top:14px">House of…</label>
       <input type="text" id="newName" maxlength="40" autocomplete="off" placeholder="Type your house name">
       <p class="small" style="margin:12px 0 8px">Or pick one:</p>
       <div class="chips" id="nameIdeas"></div>
-      <button class="btn" id="makeHouse">Get our code</button>
+      <button class="btn" id="makeHouse">Open our house</button>
     </div>
     <div class="card">
-      <h3>Already have a code?</h3>
+      <h3>Moving to a new phone?</h3>
       <label class="lab" for="joinCode" style="margin-top:14px">Your house code</label>
       <input type="text" id="joinCode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
       <label class="lab" for="joinName" style="margin-top:14px">House of…</label>
@@ -164,17 +164,18 @@ footer#constellation-nav{margin-bottom:0}
       <p class="mono" style="margin:0">House of</p>
       <h2 id="hName" style="margin-top:6px"></h2>
       <div class="bigcode" id="hCode"></div>
-      <p class="small" style="margin:0">Share this code with everyone at your table.</p>
+      <p class="small" style="margin:0">Your house code. It goes on every walker you build.</p>
     </div>
+    <button class="btn" id="goRoll">Roll</button>
     <div class="card">
-      <h3>Your track</h3>
-      <p class="small" style="margin:8px 0 0">Keep this in step with your board. Each walker's readiness is added here when you save.</p>
-      <div class="stepper"><button id="trackDown" aria-label="Take one off the track">−</button><output id="track" aria-live="polite">0</output><button id="trackUp" aria-label="Add one to the track">+</button></div>
+      <h3>What’s open</h3>
       <ul class="miles" id="miles"></ul>
+      <p class="small" style="margin:16px 0 0">Piece in the wrong place? Set the square it’s on.</p>
+      <div class="stepper"><button id="posDown" aria-label="Back one square">−</button><output id="pos" aria-live="polite">0</output><button id="posUp" aria-label="On one square">+</button></div>
     </div>
     <div class="card" id="savedCard">
       <h3>Your walkers</h3>
-      <p class="small" style="margin:8px 0 10px">Everyone in the house walks before anyone walks twice.</p>
+      <p class="small" style="margin:8px 0 10px">One walker each time you get home.</p>
       <ul class="picked saved" id="savedList"></ul>
       <div id="pendingBox" class="hide">
         <p class="err" style="margin-top:0">Some walkers are kept on this phone and not yet sent.</p>
@@ -188,9 +189,11 @@ footer#constellation-nav{margin-bottom:0}
 <!-- ROLL -->
 <section class="pane" id="p-roll" role="tabpanel" aria-labelledby="t-roll">
   <h2>Roll</h2>
-  <p class="lede" style="margin-top:12px">Tap the die on your turn.</p>
+  <p class="lede" style="margin-top:12px">Tap the die on your turn. The phone keeps your place.</p>
   <button class="die" id="die" aria-label="Roll the die"><div class="pips" id="pips"></div></button>
   <div class="rollsay" aria-live="polite" id="rollsay"><p class="small" style="font-weight:400">Your number shows here.</p></div>
+  <button class="btn hide" id="homeBuild">Build your walker</button>
+  <button class="btn ghost hide" id="undo">Undo that roll</button>
   <div class="card">
     <p class="count" style="margin:0">This session's rolls, newest first</p>
     <div class="hist" id="hist"><span class="small" style="width:auto;border:0;color:var(--muted);font-weight:400">None yet.</span></div>
@@ -218,8 +221,8 @@ footer#constellation-nav{margin-bottom:0}
 </div></main>
 
 <div class="bar hide" id="bar" aria-live="polite"><div class="wrap">
-  <div><div class="k">Readiness</div><div class="v" id="barR">0</div></div>
-  <div class="t"><div class="k">Tokens to chip in</div><div class="v" id="barT">0</div></div>
+  <div><div class="k">Score</div><div class="v" id="barR">0</div></div>
+  <div class="t"><div class="k">Tokens to pay in</div><div class="v" id="barT">0</div></div>
 </div></div>
 
 <script>
@@ -229,24 +232,33 @@ const H = { apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON };
 const $ = id => document.getElementById(id);
 const el = (tag, props={}, kids=[]) => { const n = document.createElement(tag); Object.assign(n, props); for (const k of [].concat(kids)) n.append(k); return n; };
 
-/* The game, from playtest-house-of-care/make_printables.py and SPEC.md (18 Dec 2026) */
+/* The game: rules and words match beam-day-game/monday-kit/make.py (24 Dec 2026) */
 const STYLES = ["Pageant gown","Afro and gold hoops","Fur stole","Platform boots","Sequin jumpsuit","Tiara","Silk headwrap","Statement shades","Velvet suit","Feather fan","Opera gloves","Kente stole","Bamboo earrings","Patent heels","Cropped bomber","Beaded braids","Cowrie choker","Gold chain"];
 const CATEGORIES = [
-  {name:"First Time Walk", what:"Your first walk ever. Everyone in the room is your hype crew.", need:0, match:["Statement shades","Cropped bomber","Gold chain"]},
-  {name:"Face", what:"Serve with your expression only.", need:0, match:["Statement shades","Tiara","Bamboo earrings"]},
-  {name:"Runway", what:"Walk it like a pageant stage.", need:0, match:["Platform boots","Patent heels","Velvet suit"]},
-  {name:"Hands", what:"Hands performance, standing or seated.", need:0, match:["Opera gloves","Feather fan","Gold chain"]},
-  {name:"Best Dressed from the Table", what:"Style yourself with style cards and props.", need:0, match:["Sequin jumpsuit","Kente stole","Silk headwrap"]},
-  {name:"Taught Today", what:"Perform a move someone taught you this session, with your teacher beside you.", need:0, match:["Cropped bomber","Platform boots","Beaded braids"]},
-  {name:"House Walk", what:"The whole house walks together.", need:15, match:["Kente stole","Cowrie choker","Afro and gold hoops"]},
-  {name:"Pageant Glamour", what:"A tribute to the 1970s pageant queens.", need:30, match:["Pageant gown","Tiara","Fur stole"]},
-  {name:"Old Way", what:"Sharp lines, poses and precision: vogue as it began.", need:0, match:["Velvet suit","Silk headwrap","Beaded braids"]},
+  {name:"First Time Walk", what:"Your first walk ever. Everyone in the room is your hype crew.", need:null, match:["Statement shades","Cropped bomber","Gold chain"]},
+  {name:"Face", what:"Serve with your expression only.", need:null, match:["Statement shades","Tiara","Bamboo earrings"]},
+  {name:"Runway", what:"Walk it like a pageant stage.", need:null, match:["Platform boots","Patent heels","Velvet suit"]},
+  {name:"Hands", what:"Hands performance, standing or seated.", need:null, match:["Opera gloves","Feather fan","Gold chain"]},
+  {name:"Best Dressed from the Table", what:"Style yourself with style cards and props.", need:null, match:["Sequin jumpsuit","Kente stole","Silk headwrap"]},
+  {name:"Taught Today", what:"Perform a move someone taught you this session, with your teacher beside you.", need:null, match:["Cropped bomber","Platform boots","Beaded braids"]},
+  {name:"House Walk", what:"The whole house walks together.", need:"kitchen", match:["Kente stole","Cowrie choker","Afro and gold hoops"]},
+  {name:"Pageant Glamour", what:"A tribute to the 1970s pageant queens.", need:"rehearsal", match:["Pageant gown","Tiara","Fur stole"]},
+  {name:"Old Way", what:"Sharp lines, poses and precision: vogue as it began.", need:null, match:["Velvet suit","Silk headwrap","Beaded braids"]},
 ];
 const STANDARD_MOVES = ["Catwalk","Duckwalk","Hand performance","Spin","Dip","Floor work","Pose"];
-const MILESTONES = [[15,"The House Kitchen","House Walk opens. Routines grow to 5 moves."],[30,"The Rehearsal Space","Pageant Glamour opens. Routines grow to 6 moves."],[45,"The Dressing Room","Walkers wear a 3rd costume piece."],[50,"The Ballroom","Your house opens a category at the virtual ball."]];
+/* The board, square by square: keep in step with beam-day-game/monday-kit/make.py */
+const BOARD = ['door','need','teach','need','heritage','need','gift','need','kiki','need','kitchen','teach','need','heritage','need','gift','rehearsal','need','kiki','need','teach','need','heritage','need','gift','need','dressing','teach','need','heritage','need','kiki'];
+const SQUARES = {
+  need:['Need','Read the ask out loud and hide the black strip. Everyone else, on three: thumb up to help, palm up for a kind no. Say why, then show the strip. Called it right? Take a token. The reader’s favourite right answer picks a style card too.'],
+  teach:['Teach','Show someone a move. They do it back. Take a token each. It’s free to put in your walker.'],
+  heritage:['Heritage','Read the next card out loud. Take a token.'],
+  gift:['Gift','Pick a style card and give it to someone who’s looked after you.'],
+  kiki:['Kiki','Tell the table the best bit of your year. Take a token.']};
+const CORNERS = {kitchen:[10,'The House Kitchen','House Walk opens, and there’s room for a 5th move.'], rehearsal:[16,'The Rehearsal Space','Pageant Glamour opens, and there’s room for a 6th move.'], dressing:[26,'The Dressing Room','Your walker can wear a 3rd piece.']};
 const NAME_IDEAS = ["Plenty","Opulence","Velvet Hour","Cowrie","Golden Hoops"];
-const maxMoves = t => t >= 30 ? 6 : t >= 15 ? 5 : 4;
-const maxCostume = t => t >= 45 ? 3 : 2;
+const open = k => !k || S.open.includes(k);
+const maxMoves = () => 4 + open('kitchen') + open('rehearsal');
+const maxCostume = () => open('dressing') ? 3 : 2;
 
 /* Readiness and token cost.
    Readiness: standard move 1, earned or bespoke move 3, style card worn 2, bespoke piece 1,
@@ -265,10 +277,12 @@ function score(w){
 }
 
 /* Storage */
-const KEY='the10s.v1';
-const S = Object.assign({house:null, track:0, saved:[], pending:[], teachers:[]}, JSON.parse(localStorage.getItem(KEY)||'{}'));
+const KEY='the10s.v2';
+const S = Object.assign({house:null, pos:0, open:[], laps:0, last:null, saved:[], pending:[], teachers:[]}, JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const rolls = JSON.parse(sessionStorage.getItem('the10s.rolls')||'[]');
+const fresh = () => { S.pos=0; S.open=[]; S.laps=0; S.last=null; S.saved=[]; W=blank(); step=0; adding=null; localStorage.removeItem('the10s.draft'); rolls.length=0; sessionStorage.removeItem('the10s.rolls'); };
+const passCorners = () => { const got=[]; for(const k in CORNERS) if(S.pos>=CORNERS[k][0] && !S.open.includes(k)){ S.open.push(k); got.push(k); } return got; };
 
 function rnd(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
 const CODE_LETTERS='BCDFGHJKLMNPQRSTVWXZ'; // no vowels, so codes never spell words
@@ -285,24 +299,25 @@ $('goHouse').addEventListener('click',()=>show('house'));
 /* House */
 NAME_IDEAS.forEach(n=>{ const b=el('button',{className:'chip',type:'button',textContent:'House of '+n}); b.addEventListener('click',()=>{ $('newName').value=n; }); $('nameIdeas').append(b); });
 function joinErr(m){ $('joinErr').textContent=m; $('joinErr').classList.remove('hide'); }
-$('makeHouse').addEventListener('click',()=>{ const n=cleanName($('newName').value); if(!n) return joinErr('Type a house name, or pick one.'); S.house={name:n, code:newCode()}; S.track=0; S.saved=[]; save(); renderHouse(); });
+$('makeHouse').addEventListener('click',()=>{ const n=cleanName($('newName').value); if(!n) return joinErr('Type a house name, or pick one.'); S.house={name:n, code:newCode()}; fresh(); save(); renderHouse(); resetRoll(); });
 $('joinCode').addEventListener('input',e=>{ e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); });
 $('joinHouse').addEventListener('click',()=>{ const c=$('joinCode').value, n=cleanName($('joinName').value);
   if(c.length!==4) return joinErr('A house code is 4 letters.'); if(!n) return joinErr('Add your house name too, so your walkers carry it.');
-  S.house={name:n, code:c}; S.track=0; S.saved=[]; save(); renderHouse(); });
+  S.house={name:n, code:c}; fresh(); save(); renderHouse(); resetRoll(); });
 $('leave').addEventListener('click',()=>{ if(!confirm('Leave House of '+S.house.name+' on this phone? Walkers already sent stay sent.')) return; S.house=null; save(); renderHouse(); });
-$('trackUp').addEventListener('click',()=>{ S.track=Math.min(99,S.track+1); save(); renderHouse(); });
-$('trackDown').addEventListener('click',()=>{ S.track=Math.max(0,S.track-1); save(); renderHouse(); });
+$('goRoll').addEventListener('click',()=>show('roll'));
+$('posUp').addEventListener('click',()=>{ S.pos=Math.min(31,S.pos+1); S.last=null; passCorners(); save(); renderHouse(); $('undo').classList.add('hide'); });
+$('posDown').addEventListener('click',()=>{ S.pos=Math.max(0,S.pos-1); S.last=null; save(); renderHouse(); $('undo').classList.add('hide'); });
 function renderHouse(){
   const h=S.house; $('joinErr').classList.add('hide');
   $('joinbox').classList.toggle('hide', !!h); $('housebox').classList.toggle('hide', !h); $('badge').classList.toggle('hide', !h);
   $('needHouse').classList.toggle('hide', !!h); $('builder').classList.toggle('hide', !h);
   if(!h) return;
   $('hName').textContent=h.name; $('hCode').textContent=h.code; $('badgeName').textContent=h.name; $('badgeCode').textContent=h.code;
-  $('track').textContent=S.track;
-  $('miles').replaceChildren(...MILESTONES.map(([n,t,d])=>el('li',{className:S.track>=n?'got':''},[el('b',{textContent:n}), el('span',{textContent:t+'. '+d})])));
+  $('pos').textContent=S.pos;
+  $('miles').replaceChildren(...Object.keys(CORNERS).map(k=>el('li',{className:open(k)?'got':''},[el('b',{textContent:open(k)?'✓':'·'}), el('span',{textContent:CORNERS[k][1]+'. '+CORNERS[k][2]})])));
   const list=[...S.saved.map(w=>({w,sent:true})), ...S.pending.filter(w=>w.house_code===h.code).map(w=>({w,sent:false}))];
-  $('savedList').replaceChildren(...(list.length? list.map(({w,sent})=>el('li',{},[el('span',{},[w.walker_name, el('small',{textContent:w.category+' · readiness '+w.readiness+(sent?'':' · on this phone, not sent yet')})])])) : [el('li',{},[el('span',{className:'small',textContent:'No walkers yet. Build one in the Walker tab.'})])]));
+  $('savedList').replaceChildren(...(list.length? list.map(({w,sent})=>el('li',{},[el('span',{},[w.walker_name, el('small',{textContent:w.category+' · scored '+w.readiness+(sent?'':' · on this phone, not sent yet')})])])) : [el('li',{},[el('span',{className:'small',textContent:'No walkers yet. Build one in the Walker tab.'})])]));
   $('pendingBox').classList.toggle('hide', !S.pending.length);
 }
 
@@ -313,11 +328,30 @@ function face(n){ [...$('pips').children].forEach((p,i)=>p.classList.toggle('on'
 face(6);
 function renderHist(){ if(!rolls.length) return; $('hist').replaceChildren(...rolls.slice(0,30).map(n=>el('span',{textContent:n}))); }
 let rolling=false;
+function resetRoll(){ $('rollsay').replaceChildren(el('p',{className:'small',textContent:'Your number shows here.'})); $('homeBuild').classList.add('hide'); $('undo').classList.add('hide'); $('hist').replaceChildren(el('span',{className:'small',style:'width:auto;border:0',textContent:'None yet.'})); }
+function land(n){
+  const out=[el('div',{className:'n',textContent:n}), el('p',{textContent:'Move '+n+' square'+(n>1?'s':'')+'.'})];
+  if(S.house){
+    S.last={pos:S.pos, open:[...S.open], laps:S.laps}; S.pos+=n;
+    const home=S.pos>=BOARD.length, got=passCorners();
+    if(home){ S.pos=0; S.laps++; }
+    const k=BOARD[S.pos];
+    got.filter(g=>g!==k).forEach(g=>out.push(el('div',{className:'card',style:'text-align:left'},[el('h3',{textContent:'You passed '+CORNERS[g][1]}), el('p',{style:'margin:8px 0 0;font-size:17px;font-weight:400',textContent:CORNERS[g][2]})])));
+    const say = home ? ['You’re home!','Stop at the front door. Build your walker together: tokens buy moves, style cards are the look.'] : CORNERS[k] ? [CORNERS[k][1], CORNERS[k][2]] : ['Square '+S.pos+': '+SQUARES[k][0], SQUARES[k][1]];
+    out.push(el('div',{className:'card gold',style:'text-align:left'},[el('h3',{textContent:say[0]}), el('p',{style:'margin:8px 0 0;font-size:18px;font-weight:400',textContent:say[1]})]));
+    if(k==='teach') out.push(el('p',{className:'small',style:'font-weight:400',innerHTML:'Want to film it? <a href="https://the10s.blkoutuk.com" target="_blank" rel="noopener">Open the rehearsal stage</a>.'}));
+    $('homeBuild').classList.toggle('hide',!home); $('undo').classList.remove('hide'); save(); renderHouse();
+  }
+  $('rollsay').replaceChildren(...out);
+  $('die').scrollIntoView({block:'start',behavior:'auto'});
+}
+$('homeBuild').addEventListener('click',()=>{ $('homeBuild').classList.add('hide'); $('undo').classList.add('hide'); if(doneShown) nextWalker(); show('walker'); });
+$('undo').addEventListener('click',()=>{ if(!S.last) return; Object.assign(S,S.last); S.last=null; rolls.shift(); sessionStorage.setItem('the10s.rolls',JSON.stringify(rolls)); save(); renderHouse(); resetRoll(); renderHist(); $('rollsay').replaceChildren(el('p',{textContent: S.pos ? 'Back to square '+S.pos+'. Roll again.' : 'Back to the front door. Roll again.'})); });
 $('die').addEventListener('click',()=>{
-  if(rolling) return; rolling=true;
+  if(rolling) return; if(!S.house) return show('house'); rolling=true; $('undo').classList.add('hide'); $('homeBuild').classList.add('hide');
   const n=rnd(6)+1, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finish=()=>{ face(n); rolling=false; rolls.unshift(n); sessionStorage.setItem('the10s.rolls',JSON.stringify(rolls.slice(0,100))); renderHist();
-    $('rollsay').replaceChildren(el('div',{className:'n',textContent:n}), el('p',{textContent:'Move '+n+' square'+(n>1?'s':'')+'.'})); };
+    land(n); };
   if(reduce) return finish();
   $('die').classList.remove('spin'); void $('die').offsetWidth; $('die').classList.add('spin');
   $('rollsay').replaceChildren(el('p',{className:'small',textContent:'Rolling…'}));
@@ -343,37 +377,37 @@ function renderWalker(){
     body.push(el('h2',{textContent:"Who's walking?"}));
     const inp=el('input',{type:'text',id:'wName',maxLength:40,value:W.name,autocomplete:'off',placeholder:"Walker's name"});
     inp.addEventListener('input',()=>{ W.name=inp.value; keep(); });
-    body.push(el('p',{className:'small',style:'margin:12px 0 14px',textContent:'One walker per house each ball. Everyone walks before anyone walks twice.'}), el('label',{className:'lab',htmlFor:'wName',textContent:"Walker's name"}), inp);
+    body.push(el('p',{className:'small',style:'margin:12px 0 14px',textContent:'One walker for the whole house. Everybody puts something in.'}), el('label',{className:'lab',htmlFor:'wName',textContent:"Walker's name"}), inp);
   }
   if(step===1){
     body.push(el('h2',{textContent:'Pick a category',style:'margin-bottom:14px'}));
     for(const c of CATEGORIES){
-      const locked=S.track<c.need;
-      const b=el('button',{className:'cat',type:'button',disabled:locked},[el('b',{textContent:c.name}), c.what, el('span',{className:'lock',textContent: locked ? 'Opens when your house reaches '+c.need : 'Matching styles: '+c.match.join(', ')})]);
+      const locked=!open(c.need);
+      const b=el('button',{className:'cat',type:'button',disabled:locked},[el('b',{textContent:c.name}), c.what, el('span',{className:'lock',textContent: locked ? 'Opens when you pass '+CORNERS[c.need][1] : 'Matching styles: '+c.match.join(', ')})]);
       b.setAttribute('aria-pressed', W.category===c.name);
       b.addEventListener('click',()=>{ W.category=c.name; keep(); renderWalker(); });
       body.push(b);
     }
   }
   if(step===2){
-    const max=maxMoves(S.track);
-    body.push(el('h2',{textContent:'The routine'}), el('p',{className:'small',style:'margin:10px 0 12px',textContent:'Up to '+max+' moves'+(max<6?' (more as your house rises: 5 at 15, 6 at 30)':'')+'. Standard 1 token · earned free · bespoke 2.'}));
+    const max=maxMoves();
+    body.push(el('h2',{textContent:'The routine'}), el('p',{className:'small',style:'margin:10px 0 12px',textContent:'Up to '+max+' moves'+(max<6?' (corners on the board open more)':'')+'. Standard moves cost 1 token. One you were taught today is free. Invent your own for 2.'}));
     body.push(el('p',{className:'count',textContent:W.moves.length+' of '+max+' moves'}));
     const ul=el('ul',{className:'picked'});
     W.moves.forEach((m,i)=>{ const x=el('button',{type:'button',textContent:'Remove','aria-label':'Remove '+m.name}); x.addEventListener('click',()=>{ W.moves.splice(i,1); keep(); renderWalker(); });
-      const note = m.type==='standard' ? 'Standard · readiness 1 · 1 token' : m.type==='earned' ? 'Earned, taught by '+m.teacher+' · readiness 3 · free' : 'Bespoke'+(m.description?': '+m.description:'')+' · readiness 3 · 2 tokens';
+      const note = m.type==='standard' ? 'Standard · 1 point · 1 token' : m.type==='earned' ? 'Taught by '+m.teacher+' · 3 points · free' : 'Invented'+(m.description?': '+m.description:'')+' · 3 points · 2 tokens';
       ul.append(el('li',{},[el('span',{},[m.name, el('small',{textContent:note})]), x])); });
     if(W.moves.length) body.push(ul);
     if(W.moves.length<max) body.push(...addMoveUI());
   }
   if(step===3){
-    const max=maxCostume(S.track);
-    body.push(el('h2',{textContent:'The costume'}), el('p',{className:'small',style:'margin:10px 0 12px',textContent:'Up to '+max+' pieces'+(max<3?' (a 3rd at 45)':'')+'. Style cards you hold are free; a bespoke piece is 2 tokens. Wear two styles that match '+(W.category||'the category')+' for ×2, three for ×3.'}));
+    const max=maxCostume();
+    body.push(el('h2',{textContent:'The costume'}), el('p',{className:'small',style:'margin:10px 0 12px',textContent:'Up to '+max+' pieces'+(max<3?' (the Dressing Room opens a 3rd)':'')+'. Style cards you hold are free. Two that match '+(W.category||'the category')+' double your score, three triple it. A piece you invent costs 2 tokens.'}));
     body.push(el('p',{className:'count',textContent:W.costume.length+' of '+max+' pieces'}));
     const ul=el('ul',{className:'picked'});
     W.costume.forEach((c,i)=>{ const x=el('button',{type:'button',textContent:'Remove','aria-label':'Remove '+c.name}); x.addEventListener('click',()=>{ W.costume.splice(i,1); keep(); renderWalker(); });
       const m=cat && c.type==='style' && cat.match.includes(c.name);
-      ul.append(el('li',{},[el('span',{},[c.name, el('small',{textContent: c.type==='style' ? 'Style card · readiness 2 · free'+(m?' · matches':'') : 'Bespoke piece · readiness 1 · 2 tokens'})]), x])); });
+      ul.append(el('li',{},[el('span',{},[c.name, el('small',{textContent: c.type==='style' ? 'Style card · 2 points · free'+(m?' · matches':'') : 'Invented piece · 1 point · 2 tokens'})]), x])); });
     if(W.costume.length) body.push(ul);
     if(W.costume.length<max){
       body.push(el('p',{className:'lab',textContent:'Tap a style card you hold'}));
@@ -386,9 +420,9 @@ function renderWalker(){
         const inp=el('input',{type:'text',maxLength:40,placeholder:'Name the piece',id:'pieceName'});
         const ok=el('button',{className:'btn',type:'button',textContent:'Add this piece'});
         ok.addEventListener('click',()=>{ const n=inp.value.trim(); if(!n) return wErr('Give the piece a name.'); W.costume.push({type:'bespoke',name:n}); adding=null; keep(); renderWalker(); });
-        body.push(el('div',{className:'sub'},[el('label',{className:'lab',htmlFor:'pieceName',textContent:'A bespoke piece: what is it?'}), inp, ok]));
+        body.push(el('div',{className:'sub'},[el('label',{className:'lab',htmlFor:'pieceName',textContent:'What is it?'}), inp, ok]));
       } else {
-        const b=el('button',{className:'btn ghost',type:'button',textContent:'Add a bespoke piece (2 tokens)'}); b.addEventListener('click',()=>{ adding='piece'; renderWalker(); }); body.push(b);
+        const b=el('button',{className:'btn ghost',type:'button',textContent:'Invent a piece (2 tokens)'}); b.addEventListener('click',()=>{ adding='piece'; renderWalker(); }); body.push(b);
       }
     }
   }
@@ -397,23 +431,23 @@ function renderWalker(){
     const ta=el('textarea',{id:'story',maxLength:200,value:W.story,placeholder:'Who are they walking for?'});
     ta.addEventListener('input',()=>{ W.story=ta.value; keep(); updateBar(); });
     const cb=el('input',{type:'checkbox',checked:W.heart}); cb.addEventListener('change',()=>{ W.heart=cb.checked; keep(); updateBar(); });
-    body.push(el('label',{className:'lab',htmlFor:'story',textContent:'The story in a line'}), ta, el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'The house agrees: told with heart.'}),' +2 readiness'])]));
+    body.push(el('label',{className:'lab',htmlFor:'story',textContent:'The story in a line'}), ta, el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'The house agrees: told with heart.'}),' 2 points'])]));
   }
   if(step===5){
     const s=score(W);
     body.push(el('div',{className:'card gold ready'},[
       el('p',{className:'mono',style:'margin:0',textContent:W.name+' · '+W.category}),
       el('div',{className:'big',textContent:s.total}),
-      el('p',{className:'put',textContent:'Put '+s.total+' token'+(s.total===1?'':'s')+' on your track.'}),
+      el('p',{className:'put',textContent:'That’s your walker’s score.'+(S.saved.length?' Best so far: '+Math.max(...S.saved.map(x=>x.readiness))+'.':'')}),
       el('div',{className:'sum'},[
         el('div',{},['Moves ', el('b',{textContent:s.moves})]),
         el('div',{},['Costume ', el('b',{textContent:s.costume})]),
         el('div',{},['Story ', el('b',{textContent:s.story})]),
         el('div',{},['Matching styles ', el('b',{textContent:s.matches+' → ×'+s.mult})]),
         el('div',{},['(', el('b',{textContent:s.moves+' + '+s.costume+' + '+s.story}), ') × '+s.mult+' = ', el('b',{textContent:s.total})]),
-        el('div',{},['Tokens the house chips in ', el('b',{textContent:s.cost})])
+        el('div',{},['Tokens to pay in ', el('b',{textContent:s.cost})])
       ])]));
-    body.push(el('p',{className:'small',textContent:'The bank never runs dry. What you give comes back as style cards, moves and your house\u2019s rise.'}));
+    body.push(el('p',{className:'small',textContent:'Pay your tokens into the bowl and put the style cards back.'}));
     const cb=el('input',{type:'checkbox',checked:W.consent}); cb.addEventListener('change',()=>{ W.consent=cb.checked; keep(); });
     body.push(el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'Yes, show this walker at the virtual ball.'}),' Unticked, it is never shown.'])]));
   }
@@ -428,7 +462,7 @@ function renderWalker(){
 function addMoveUI(){
   const out=[el('p',{className:'lab',textContent:'Add a move'})];
   const kinds=el('div',{className:'kind'});
-  [['standard','Standard','1 token'],['earned','Earned','free'],['bespoke','Bespoke','2 tokens']].forEach(([k,t,c])=>{
+  [['standard','Standard','1 token'],['earned','Taught today','free'],['bespoke','Invent one','2 tokens']].forEach(([k,t,c])=>{
     const b=el('button',{className:'chip',type:'button'},[t, el('span',{className:'tag',textContent:c})]); b.setAttribute('aria-pressed', adding===k);
     b.addEventListener('click',()=>{ adding = adding===k ? null : k; renderWalker(); }); kinds.append(b); });
   out.push(kinds);
@@ -451,7 +485,7 @@ function addMoveUI(){
       if(!n) return wErr('Which move was taught?'); if(!t) return wErr('The teacher confirms by adding their name.');
       W.moves.push({type:'earned',name:n,teacher:t}); if(!S.teachers.includes(t)){ S.teachers.unshift(t); save(); } adding=null; keep(); renderWalker(); });
     out.push(el('div',{className:'sub'},[el('p',{className:'lab',textContent:'Which move was taught?'}), chips, mv,
-      el('p',{className:'lab',style:'margin-top:16px',textContent:'Hand the phone to the teacher'}), el('p',{className:'small',style:'margin:0 0 8px',textContent:'Teaching really happens: the person who taught it confirms with their name.'}), tch, known, ok]));
+      el('p',{className:'lab',style:'margin-top:16px',textContent:'Hand the phone to the teacher'}), el('p',{className:'small',style:'margin:0 0 8px',textContent:'A first name is plenty.'}), tch, known, ok]));
   }
   if(adding==='bespoke'){
     const n=el('input',{type:'text',maxLength:40,placeholder:'Name it',id:'bname'});
@@ -466,11 +500,12 @@ function addMoveUI(){
 $('back').addEventListener('click',()=>{ adding=null; step=Math.max(0,step-1); renderWalker(); window.scrollTo({top:0}); });
 $('next').addEventListener('click',async()=>{
   if(step===0 && !W.name.trim()) return wErr("Add the walker's name.");
+  if(step===0 && [...S.saved,...S.pending].some(x=>x.house_code===S.house.code && x.walker_name.toLowerCase()===W.name.trim().toLowerCase())) return wErr('Your house already has a walker with that name. Give this one their own.');
   if(step===1 && !W.category) return wErr('Pick a category.');
-  if(step===1 && S.track < CATEGORIES.find(c=>c.name===W.category).need) return wErr('That category is not open to your house yet.');
+  if(step===1 && !open(CATEGORIES.find(c=>c.name===W.category).need)) return wErr('That category is not open to your house yet.');
   if(step===2 && !W.moves.length) return wErr('Add at least one move.');
-  if(step===2 && W.moves.length>maxMoves(S.track)) return wErr('That is more moves than your house has opened. Remove one.');
-  if(step===3 && W.costume.length>maxCostume(S.track)) return wErr('That is more pieces than your house has opened. Remove one.');
+  if(step===2 && W.moves.length>maxMoves()) return wErr('That is more moves than your house has opened. Remove one.');
+  if(step===3 && W.costume.length>maxCostume()) return wErr('That is more pieces than your house has opened. Remove one.');
   if(step<STEPS.length-1){ adding=null; step++; renderWalker(); window.scrollTo({top:0}); return; }
   await submit();
 });
@@ -482,32 +517,39 @@ async function send(row){
   const r=await fetch(SUPABASE_URL+'/rest/v1/the_10s_walkers',{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
   if(!r.ok) throw new Error('save '+r.status);
 }
+function nextWalker(){ doneShown=false; $('done').classList.add('hide'); $('builder').classList.remove('hide'); renderWalker(); }
 async function submit(){
   const row=rowFor(W); $('next').disabled=true; $('next').textContent='Saving…';
   let sent=true; try { await send(row); } catch(e){ sent=false; }
   if(sent) S.saved.push(row); else S.pending.push(row);
-  S.track=Math.min(99,S.track+row.readiness); save();
+  S.last=null; save();
   W=blank(); step=0; adding=null; localStorage.removeItem('the10s.draft');
   doneShown=true; $('builder').classList.add('hide'); $('bar').classList.add('hide');
-  const again=el('button',{className:'btn',type:'button',textContent:'Build the next walker'});
-  again.addEventListener('click',()=>{ doneShown=false; $('done').classList.add('hide'); $('builder').classList.remove('hide'); renderWalker(); show('walker'); });
+  const again=el('button',{className:'btn',type:'button',textContent:'Go round again'});
+  again.addEventListener('click',()=>{ nextWalker(); resetRoll(); renderHist(); show('roll'); });
+  const other=el('button',{className:'btn ghost',type:'button',textContent:'New players? Start a new house'});
+  other.addEventListener('click',()=>{ nextWalker(); S.house=null; save(); renderHouse(); show('house'); });
   const kids = sent
     ? [el('h2',{textContent:'Saved.'}), el('p',{style:'margin-top:12px',textContent:row.walker_name+' is in for House of '+row.house_name+'.'})]
     : [el('h2',{textContent:'Kept on this phone.'}), el('p',{style:'margin-top:12px',textContent:"We couldn't send "+row.walker_name+" just now, so they are saved on this phone. Nothing is lost. Try again from your House tab when there's signal."})];
-  kids.push(el('p',{className:'put',style:'font-weight:700;font-size:20px',textContent:'Put '+row.readiness+' on your track. Your track here now reads '+S.track+'.'}));
-  if(!sent){ const r=el('button',{className:'btn ghost',type:'button',textContent:'Try again now'}); r.addEventListener('click',retryAll); kids.push(r); }
-  kids.push(again);
+  kids.push(el('p',{className:'lab',style:'margin-top:18px',textContent:'Your walker’s code'}), el('div',{className:'bigcode',textContent:row.house_code}), el('p',{style:'text-align:center;font-weight:900;font-size:24px;margin:0',textContent:row.walker_name}), el('p',{className:'small',style:'text-align:center;margin-top:8px',textContent:'Scored '+row.readiness+(row.consent?'. Take a screenshot to find them at the virtual ball.':'. Kept private: you didn’t tick the virtual ball.')}));
+  if(!sent){ const r=el('button',{className:'btn ghost',type:'button',textContent:'Try again now'}); r.addEventListener('click',()=>retryAll()); kids.push(r); }
+  kids.push(again, other);
   $('done').replaceChildren(el('div',{className:'card gold'},kids)); $('done').classList.remove('hide');
   renderHouse(); window.scrollTo({top:0});
 }
-async function retryAll(){
-  const left=[]; for(const row of S.pending){ try{ await send(row); S.saved.push(row); } catch(e){ left.push(row); } }
-  const n=S.pending.length-left.length; S.pending=left; save(); renderHouse();
-  alert(left.length ? (n? n+' sent. ':'')+left.length+" still on this phone. We'll keep them safe; try again in a moment." : 'All sent.');
+let sending=false;
+async function retryAll(quiet){
+  if(sending || !S.pending.length) return; sending=true;
+  const queue=[...S.pending]; let n=0;
+  for(const row of queue){ try{ await send(row); S.pending=S.pending.filter(x=>x!==row); S.saved.push(row); n++; save(); } catch(e){} }
+  sending=false; renderHouse();
+  if(quiet!==true) alert(S.pending.length ? (n? n+' sent. ':'')+S.pending.length+" still on this phone. We'll keep trying." : 'All sent.');
 }
-$('retryAll').addEventListener('click',retryAll);
+addEventListener('online',()=>retryAll(true)); setInterval(()=>retryAll(true),60000);
+$('retryAll').addEventListener('click',()=>retryAll());
 
-renderHouse(); renderHist();
+renderHouse(); renderHist(); retryAll(true);
 if(location.hash==='#roll') show('roll'); else if(location.hash==='#walker') show('walker');
 </script>
 <!-- constellation-nav:start (source: blkout/platform/packages/constellation-nav/fragment.html; sync with sync.mjs, don't edit in place) -->
