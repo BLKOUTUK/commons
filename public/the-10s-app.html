@@ -118,6 +118,10 @@ input.codein{font-family:var(--mono);font-size:26px;letter-spacing:.35em;text-tr
 .bar .k{font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .bar .t{text-align:right}.bar .t .v{color:var(--cream)}
 .saved li{font-size:16px}
+/* tokens */
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-width:0}.addrow .btn{width:auto;margin:0;padding:0 22px}
+.purse li>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}.purse li output{width:34px;text-align:center;font:900 24px/1 var(--sans);color:var(--gold)}
+.award{text-align:left}.award .chips{margin-top:12px}.award .chip{font-weight:700}.award .chip em{font-style:normal;font-weight:900;color:var(--gold);margin-left:8px}.award .chip[aria-pressed=true] em{color:var(--obsidian)}
 footer#constellation-nav{margin-bottom:0}
 </style>
 </head>
@@ -166,6 +170,14 @@ footer#constellation-nav{margin-bottom:0}
       <div class="bigcode" id="hCode"></div>
       <p class="small" style="margin:0">Your house code. It goes on every walker you build.</p>
     </div>
+    <div class="card">
+      <h3>Who’s playing?</h3>
+      <p class="small" style="margin:8px 0 4px">Two to six of you, two tokens each to start. Names stay on this phone.</p>
+      <ul class="picked purse" id="players"></ul>
+      <form id="addForm" class="addrow"><input type="text" id="newPlayer" maxlength="16" autocomplete="off" aria-label="Player’s name" placeholder="First name or nickname"><button class="btn" type="submit">Add</button></form>
+      <p class="err hide" id="pErr" role="alert"></p>
+      <p class="small hide" id="kitty" style="margin:12px 0 0"></p>
+    </div>
     <button class="btn" id="goRoll">Roll</button>
     <div class="card">
       <h3>What’s open</h3>
@@ -192,6 +204,7 @@ footer#constellation-nav{margin-bottom:0}
   <p class="lede" style="margin-top:12px">Tap the die on your turn. The phone keeps your place.</p>
   <button class="die" id="die" aria-label="Roll the die"><div class="pips" id="pips"></div></button>
   <div class="rollsay" aria-live="polite" id="rollsay"><p class="small" style="font-weight:400">Your number shows here.</p></div>
+  <div id="award" class="card gold award hide"></div>
   <button class="btn hide" id="homeBuild">Build your walker</button>
   <button class="btn ghost hide" id="undo">Undo that roll</button>
   <div class="card">
@@ -222,7 +235,7 @@ footer#constellation-nav{margin-bottom:0}
 
 <div class="bar hide" id="bar" aria-live="polite"><div class="wrap">
   <div><div class="k">Score</div><div class="v" id="barR">0</div></div>
-  <div class="t"><div class="k">Tokens to pay in</div><div class="v" id="barT">0</div></div>
+  <div class="t"><div class="k">Tokens used</div><div class="v" id="barT">0</div></div>
 </div></div>
 
 <script>
@@ -249,11 +262,12 @@ const STANDARD_MOVES = ["Catwalk","Duckwalk","Hand performance","Spin","Dip","Fl
 /* The board, square by square: keep in step with beam-day-game/monday-kit/make.py */
 const BOARD = ['door','need','teach','need','heritage','need','gift','need','kiki','need','kitchen','teach','need','heritage','need','gift','rehearsal','need','kiki','need','teach','need','heritage','need','gift','need','dressing','teach','need','heritage','need','kiki'];
 const SQUARES = {
-  need:['Need','You rolled, you read. Say it like it’s you and hide the black strip. Everyone else, on three: thumb up to help, palm up for a kind no. Make your case, then show the strip. Called it right? Take a token. Reader’s favourite picks a style card too. Anyone can pass.'],
-  teach:['Teach','Strike a pose, use your hands, show a walk. Someone copies it. Take a token each. That move is free when you build your walker.'],
-  heritage:['Heritage','Read the next card out loud. Take a token.'],
+  need:['Need','Read it like it’s you. Hide the black strip. On three, everyone else: thumb up for yes, palm up for no. Make your case, then show the strip. Reader’s favourite picks a style card. Anyone can pass.'],
+  teach:['Teach','Strike a pose, use your hands, show a walk. Someone copies it. A token each. That move is free when you build your walker.'],
+  heritage:['Heritage','Read the next card out loud for a token.'],
   gift:['Gift','Pick a style card and give it to whoever it suits.'],
-  kiki:['Kiki','Tell the table the best bit of your year. Take a token.']};
+  kiki:['Kiki','Tell the table the best bit of your year for a token.']};
+const AWARD = {need:'Tap everyone who called it right', teach:'Tap the two of you who danced', heritage:'Tap whoever read it out', kiki:'Tap whoever shared'};
 const CORNERS = {kitchen:[10,'The House Kitchen','House Walk opens, and there’s room for a 5th move.'], rehearsal:[16,'The Rehearsal Space','Pageant Glamour opens, and there’s room for a 6th move.'], dressing:[26,'The Dressing Room','Your walker can wear a 3rd piece.']};
 const NAME_IDEAS = ["Plenty","Opulence","Velvet Hour","Cowrie","Golden Hoops"];
 const open = k => !k || S.open.includes(k);
@@ -278,10 +292,11 @@ function score(w){
 
 /* Storage */
 const KEY='the10s.v2';
-const S = Object.assign({house:null, pos:0, open:[], laps:0, last:null, saved:[], pending:[], teachers:[]}, JSON.parse(localStorage.getItem(KEY)||'{}'));
+const S = Object.assign({house:null, pos:0, open:[], laps:0, last:null, saved:[], pending:[], teachers:[], players:[], kitty:0}, JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const rolls = JSON.parse(sessionStorage.getItem('the10s.rolls')||'[]');
-const fresh = () => { S.pos=0; S.open=[]; S.laps=0; S.last=null; S.saved=[]; W=blank(); step=0; adding=null; localStorage.removeItem('the10s.draft'); rolls.length=0; sessionStorage.removeItem('the10s.rolls'); };
+const pool = () => S.players.reduce((n,p)=>n+p.t,S.kitty);
+const fresh = () => { S.players=[]; S.kitty=0; S.pos=0; S.open=[]; S.laps=0; S.last=null; S.saved=[]; W=blank(); step=0; adding=null; localStorage.removeItem('the10s.draft'); rolls.length=0; sessionStorage.removeItem('the10s.rolls'); };
 const passCorners = () => { const got=[]; for(const k in CORNERS) if(S.pos>=CORNERS[k][0] && !S.open.includes(k)){ S.open.push(k); got.push(k); } return got; };
 
 function rnd(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
@@ -305,7 +320,31 @@ $('joinHouse').addEventListener('click',()=>{ const c=$('joinCode').value, n=cle
   if(c.length!==4) return joinErr('A house code is 4 letters.'); if(!n) return joinErr('Add your house name too, so your walkers carry it.');
   S.house={name:n, code:c}; fresh(); save(); renderHouse(); resetRoll(); });
 $('leave').addEventListener('click',()=>{ if(!confirm('Leave House of '+S.house.name+' on this phone? Walkers already sent stay sent.')) return; S.house=null; save(); renderHouse(); });
-$('goRoll').addEventListener('click',()=>show('roll'));
+const enough = () => { if(S.players.length>1) return true; show('house'); pErr('Add at least two names first.'); return false; };
+$('goRoll').addEventListener('click',()=>{ if(enough()) show('roll'); });
+function pErr(m){ $('pErr').textContent=m; $('pErr').classList.remove('hide'); }
+function playersChanged(){ S.last=null; $('undo').classList.add('hide'); save(); renderPlayers(); if(!$('award').classList.contains('hide')) renderAward(); }
+$('addForm').addEventListener('submit',e=>{ e.preventDefault(); const n=$('newPlayer').value.trim().replace(/\s+/g,' ');
+  if(!n) return pErr('Type a name.'); if(S.players.length>=6) return pErr('Six is a full house.');
+  if(S.players.some(p=>p.n.toLowerCase()===n.toLowerCase())) return pErr('That name is taken. Try a nickname.');
+  S.players.push({n,t:2}); $('newPlayer').value=''; $('newPlayer').focus(); playersChanged(); });
+function renderPlayers(){
+  $('pErr').classList.add('hide');
+  const btn=(txt,label,fn)=>{ const b=el('button',{type:'button',textContent:txt}); b.setAttribute('aria-label',label); b.addEventListener('click',fn); return b; };
+  $('players').replaceChildren(...S.players.map((p,i)=>el('li',{},[el('span',{textContent:p.n}),
+    btn('−','One token less for '+p.n,()=>{ p.t=Math.max(0,p.t-1); playersChanged(); }), el('output',{textContent:p.t}), btn('+','One token more for '+p.n,()=>{ p.t++; playersChanged(); }),
+    btn('Leave',p.n+' is leaving',()=>{ if(!confirm(p.n+' is leaving? Their tokens stay with the house.')) return; S.kitty+=p.t; S.players.splice(i,1); playersChanged(); })])));
+  $('kitty').textContent=S.kitty+' token'+(S.kitty===1?'':'s')+' left to the house by people who had to go.'; $('kitty').classList.toggle('hide',!S.kitty);
+}
+let awardFor=null, given=[];
+function renderAward(){
+  $('award').classList.toggle('hide',!awardFor); if(!awardFor) return;
+  const chips=el('div',{className:'chips'}); S.players.forEach(p=>{ const on=given.includes(p.n);
+    const b=el('button',{className:'chip',type:'button'},[p.n, el('em',{textContent:p.t})]); b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',p.n+', '+p.t+' tokens');
+    b.addEventListener('click',()=>{ if(on){ given=given.filter(x=>x!==p.n); p.t=Math.max(0,p.t-1); } else { given.push(p.n); p.t++; } save(); renderPlayers(); renderAward(); }); chips.append(b); });
+  $('award').replaceChildren(el('h3',{textContent:AWARD[awardFor]}), el('p',{className:'small',style:'margin:6px 0 0',textContent:'One tap, one token. Tap again to take it back.'}), chips);
+}
+function setAward(k){ awardFor=AWARD[k]?k:null; given=[]; renderAward(); }
 $('posUp').addEventListener('click',()=>{ S.pos=Math.min(31,S.pos+1); S.last=null; passCorners(); save(); renderHouse(); $('undo').classList.add('hide'); });
 $('posDown').addEventListener('click',()=>{ S.pos=Math.max(0,S.pos-1); S.last=null; save(); renderHouse(); $('undo').classList.add('hide'); });
 function renderHouse(){
@@ -313,6 +352,7 @@ function renderHouse(){
   $('joinbox').classList.toggle('hide', !!h); $('housebox').classList.toggle('hide', !h); $('badge').classList.toggle('hide', !h);
   $('needHouse').classList.toggle('hide', !!h); $('builder').classList.toggle('hide', !h||doneShown);
   if(!h) return;
+  renderPlayers();
   $('hName').textContent=h.name; $('hCode').textContent=h.code; $('badgeName').textContent=h.name; $('badgeCode').textContent=h.code;
   $('pos').textContent=S.pos;
   $('miles').replaceChildren(...Object.keys(CORNERS).map(k=>el('li',{className:open(k)?'got':''},[el('b',{textContent:open(k)?'✓':'·'}), el('span',{textContent:CORNERS[k][1]+'. '+CORNERS[k][2]})])));
@@ -328,19 +368,19 @@ function face(n){ [...$('pips').children].forEach((p,i)=>p.classList.toggle('on'
 face(6);
 function renderHist(){ if(!rolls.length) return; $('hist').replaceChildren(...rolls.slice(0,30).map(n=>el('span',{textContent:n}))); }
 let rolling=false;
-function resetRoll(){ $('rollsay').replaceChildren(el('p',{className:'small',textContent:'Your number shows here.'})); $('homeBuild').classList.add('hide'); $('undo').classList.add('hide'); $('hist').replaceChildren(el('span',{className:'small',style:'width:auto;border:0',textContent:'None yet.'})); }
+function resetRoll(){ $('rollsay').replaceChildren(el('p',{className:'small',textContent:'Your number shows here.'})); setAward(null); $('homeBuild').classList.add('hide'); $('undo').classList.add('hide'); $('hist').replaceChildren(el('span',{className:'small',style:'width:auto;border:0',textContent:'None yet.'})); }
 function land(n){
   const out=[el('div',{className:'n',textContent:n}), el('p',{textContent:'Move '+n+' square'+(n>1?'s':'')+'.'})];
   if(S.house){
-    S.last={pos:S.pos, open:[...S.open], laps:S.laps}; S.pos+=n;
+    S.last={pos:S.pos, open:[...S.open], laps:S.laps, players:S.players.map(p=>({...p}))}; S.pos+=n;
     const home=S.pos>=BOARD.length, got=passCorners();
     if(home){ S.pos=0; S.laps++; }
     const k=BOARD[S.pos];
     got.filter(g=>g!==k).forEach(g=>out.push(el('div',{className:'card',style:'text-align:left'},[el('h3',{textContent:'You passed '+CORNERS[g][1]}), el('p',{style:'margin:8px 0 0;font-size:17px;font-weight:400',textContent:CORNERS[g][2]})])));
-    const say = home ? ['You’re home!','Stop at the front door. Everyone puts in their tokens and style cards. Build your walker together.'] : CORNERS[k] ? [CORNERS[k][1], CORNERS[k][2]] : ['Square '+S.pos+': '+SQUARES[k][0], SQUARES[k][1]];
+    const say = home ? ['You’re home!','Stop at the front door. Your house has '+pool()+' tokens between you. Bring your style cards and build your walker together.'] : CORNERS[k] ? [CORNERS[k][1], CORNERS[k][2]] : ['Square '+S.pos+': '+SQUARES[k][0], SQUARES[k][1]];
     out.push(el('div',{className:'card gold',style:'text-align:left'},[el('h3',{textContent:say[0]}), el('p',{style:'margin:8px 0 0;font-size:18px;font-weight:400',textContent:say[1]})]));
     if(k==='teach') out.push(el('p',{className:'small',style:'font-weight:400',innerHTML:'Want to film it? <a href="https://the10s.blkoutuk.com" target="_blank" rel="noopener">Open the rehearsal stage</a>.'}));
-    $('homeBuild').classList.toggle('hide',!home); $('undo').classList.remove('hide'); save(); renderHouse();
+    setAward(home?null:k); $('homeBuild').classList.toggle('hide',!home); $('undo').classList.remove('hide'); save(); renderHouse();
   }
   $('rollsay').replaceChildren(...out);
   $('die').scrollIntoView({block:'start',behavior:'auto'});
@@ -348,7 +388,7 @@ function land(n){
 $('homeBuild').addEventListener('click',()=>{ $('homeBuild').classList.add('hide'); $('undo').classList.add('hide'); if(doneShown) nextWalker(); show('walker'); });
 $('undo').addEventListener('click',()=>{ if(!S.last) return; Object.assign(S,S.last); S.last=null; rolls.shift(); sessionStorage.setItem('the10s.rolls',JSON.stringify(rolls)); save(); renderHouse(); resetRoll(); renderHist(); $('rollsay').replaceChildren(el('p',{textContent: S.pos ? 'Back to square '+S.pos+'. Roll again.' : 'Back to the front door. Roll again.'})); });
 $('die').addEventListener('click',()=>{
-  if(rolling) return; if(!S.house) return show('house'); rolling=true; $('undo').classList.add('hide'); $('homeBuild').classList.add('hide');
+  if(rolling) return; if(!S.house) return show('house'); if(!enough()) return; setAward(null); rolling=true; $('undo').classList.add('hide'); $('homeBuild').classList.add('hide');
   const n=rnd(6)+1, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finish=()=>{ face(n); rolling=false; rolls.unshift(n); sessionStorage.setItem('the10s.rolls',JSON.stringify(rolls.slice(0,100))); renderHist();
     land(n); };
@@ -365,7 +405,7 @@ let step = 0, doneShown=false, adding=null; // adding: null | 'standard' | 'earn
 const STEPS=['Who walks','Category','Moves','Costume','Their story','Ready'];
 const keep = () => localStorage.setItem('the10s.draft', JSON.stringify(W));
 function wErr(m){ $('wErr').textContent=m; $('wErr').classList.remove('hide'); }
-function updateBar(){ const s=score(W); $('barR').textContent = s.mult>1 ? s.base+' ×'+s.mult+' = '+s.total : s.total; $('barT').textContent=s.cost; }
+function updateBar(){ const s=score(W); $('barR').textContent = s.mult>1 ? s.base+' ×'+s.mult+' = '+s.total : s.total; $('barT').textContent=s.cost+' of '+pool(); }
 
 function renderWalker(){
   if(!S.house || doneShown) return;
@@ -445,9 +485,9 @@ function renderWalker(){
         el('div',{},['Story ', el('b',{textContent:s.story})]),
         el('div',{},['Matching styles ', el('b',{textContent:s.matches+' → ×'+s.mult})]),
         el('div',{},['(', el('b',{textContent:s.moves+' + '+s.costume+' + '+s.story}), ') × '+s.mult+' = ', el('b',{textContent:s.total})]),
-        el('div',{},['Tokens to pay in ', el('b',{textContent:s.cost})])
+        el('div',{},['Tokens used ', el('b',{textContent:s.cost+' of '+pool()})])
       ])]));
-    body.push(el('p',{className:'small',textContent:'Pay your tokens into the bowl, put the style cards back, and strike the final pose together. Tens!'}));
+    body.push(el('p',{className:'small',textContent:'Put the style cards back, then strike the final pose together. Tens!'}));
     const cb=el('input',{type:'checkbox',checked:W.consent}); cb.addEventListener('change',()=>{ W.consent=cb.checked; keep(); });
     body.push(el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'Yes, show this walker at the virtual ball.'}),' Unticked, it is never shown.'])]));
   }
@@ -506,6 +546,7 @@ $('next').addEventListener('click',async()=>{
   if(step===2 && !W.moves.length) return wErr('Add at least one move.');
   if(step===2 && W.moves.length>maxMoves()) return wErr('That is more moves than your house has opened. Remove one.');
   if(step===3 && W.costume.length>maxCostume()) return wErr('That is more pieces than your house has opened. Remove one.');
+  const cost=score(W).cost; if(step>=2 && cost>pool()) return wErr('That costs '+cost+' tokens and your house has '+pool()+'. Remove something. Moves you were taught and style cards are free.');
   if(step<STEPS.length-1){ adding=null; step++; renderWalker(); window.scrollTo({top:0}); return; }
   await submit();
 });
@@ -522,7 +563,7 @@ async function submit(){
   const row=rowFor(W); $('next').disabled=true; $('next').textContent='Saving…';
   let sent=true; try { await send(row); } catch(e){ sent=false; }
   if(sent) S.saved.push(row); else S.pending.push(row);
-  S.last=null; save();
+  S.last=null; S.players.forEach(p=>p.t=2); S.kitty=0; save();
   W=blank(); step=0; adding=null; localStorage.removeItem('the10s.draft');
   doneShown=true; $('builder').classList.add('hide'); $('bar').classList.add('hide');
   const again=el('button',{className:'btn',type:'button',textContent:'Go round again'});
@@ -534,7 +575,7 @@ async function submit(){
     : [el('h2',{textContent:'Kept on this phone.'}), el('p',{style:'margin-top:12px',textContent:"We couldn't send "+row.walker_name+" just now, so they are saved on this phone. Nothing is lost. Try again from your House tab when there's signal."})];
   kids.push(el('p',{className:'lab',style:'margin-top:18px',textContent:'Your walker’s code'}), el('div',{className:'bigcode',textContent:row.house_code}), el('p',{style:'text-align:center;font-weight:900;font-size:24px;margin:0',textContent:row.walker_name}), el('p',{className:'small',style:'text-align:center;margin-top:8px',textContent:'Scored '+row.readiness+(row.consent?'. Take a screenshot to find them at the virtual ball.':'. Kept private: you didn’t tick the virtual ball.')}));
   if(!sent){ const r=el('button',{className:'btn ghost',type:'button',textContent:'Try again now'}); r.addEventListener('click',()=>retryAll()); kids.push(r); }
-  kids.push(again, other);
+  kids.push(el('p',{className:'small',style:'text-align:center;margin-top:16px',textContent:'Going again? Everyone starts with two tokens.'}), again, other);
   $('done').replaceChildren(el('div',{className:'card gold'},kids)); $('done').classList.remove('hide');
   renderHouse(); window.scrollTo({top:0});
 }
