@@ -74,8 +74,8 @@ input.codein{font-family:var(--mono);font-size:26px;letter-spacing:.35em;text-tr
 .miles li b{flex:none;width:34px;font:900 18px/1 var(--sans);color:var(--muted)}
 .miles li.got{color:var(--cream)}.miles li.got b{color:var(--gold)}
 /* roll */
-.die{display:block;margin:12px auto 0;scroll-margin-top:84px;width:min(150px,42vw);aspect-ratio:1;background:var(--cream);border:0;border-radius:22px;cursor:pointer;padding:16%;box-shadow:0 0 0 4px var(--gold),0 14px 40px rgba(212,175,55,.25)}
-.pips{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6%}
+.die{display:block;margin:12px auto 0;scroll-margin-top:84px;width:min(150px,42vw);aspect-ratio:1;background:var(--cream);border:0;border-radius:22px;cursor:pointer;padding:22px;box-shadow:0 0 0 4px var(--gold),0 14px 40px rgba(212,175,55,.25)}
+.pips{width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
 .pip{border-radius:50%;background:var(--obsidian);visibility:hidden}
 .pip.on{visibility:visible}
 .die.spin{animation:spin .7s cubic-bezier(.3,.7,.4,1)}
@@ -249,10 +249,10 @@ const STANDARD_MOVES = ["Catwalk","Duckwalk","Hand performance","Spin","Dip","Fl
 /* The board, square by square: keep in step with beam-day-game/monday-kit/make.py */
 const BOARD = ['door','need','teach','need','heritage','need','gift','need','kiki','need','kitchen','teach','need','heritage','need','gift','rehearsal','need','kiki','need','teach','need','heritage','need','gift','need','dressing','teach','need','heritage','need','kiki'];
 const SQUARES = {
-  need:['Need','Read the ask out loud and hide the black strip. Everyone else, on three: thumb up to help, palm up for a kind no. Say why, then show the strip. Called it right? Take a token. The reader’s favourite right answer picks a style card too.'],
-  teach:['Teach','Show someone a move. They do it back. Take a token each. It’s free to put in your walker.'],
+  need:['Need','You rolled, you read. Say it like it’s you and hide the black strip. Everyone else, on three: thumb up to help, palm up for a kind no. Make your case, then show the strip. Called it right? Take a token. Reader’s favourite picks a style card too. Anyone can pass.'],
+  teach:['Teach','Strike a pose, use your hands, show a walk. Someone copies it. Take a token each. That move is free when you build your walker.'],
   heritage:['Heritage','Read the next card out loud. Take a token.'],
-  gift:['Gift','Pick a style card and give it to someone who’s looked after you.'],
+  gift:['Gift','Pick a style card and give it to whoever it suits.'],
   kiki:['Kiki','Tell the table the best bit of your year. Take a token.']};
 const CORNERS = {kitchen:[10,'The House Kitchen','House Walk opens, and there’s room for a 5th move.'], rehearsal:[16,'The Rehearsal Space','Pageant Glamour opens, and there’s room for a 6th move.'], dressing:[26,'The Dressing Room','Your walker can wear a 3rd piece.']};
 const NAME_IDEAS = ["Plenty","Opulence","Velvet Hour","Cowrie","Golden Hoops"];
@@ -311,7 +311,7 @@ $('posDown').addEventListener('click',()=>{ S.pos=Math.max(0,S.pos-1); S.last=nu
 function renderHouse(){
   const h=S.house; $('joinErr').classList.add('hide');
   $('joinbox').classList.toggle('hide', !!h); $('housebox').classList.toggle('hide', !h); $('badge').classList.toggle('hide', !h);
-  $('needHouse').classList.toggle('hide', !!h); $('builder').classList.toggle('hide', !h);
+  $('needHouse').classList.toggle('hide', !!h); $('builder').classList.toggle('hide', !h||doneShown);
   if(!h) return;
   $('hName').textContent=h.name; $('hCode').textContent=h.code; $('badgeName').textContent=h.name; $('badgeCode').textContent=h.code;
   $('pos').textContent=S.pos;
@@ -337,7 +337,7 @@ function land(n){
     if(home){ S.pos=0; S.laps++; }
     const k=BOARD[S.pos];
     got.filter(g=>g!==k).forEach(g=>out.push(el('div',{className:'card',style:'text-align:left'},[el('h3',{textContent:'You passed '+CORNERS[g][1]}), el('p',{style:'margin:8px 0 0;font-size:17px;font-weight:400',textContent:CORNERS[g][2]})])));
-    const say = home ? ['You’re home!','Stop at the front door. Build your walker together: tokens buy moves, style cards are the look.'] : CORNERS[k] ? [CORNERS[k][1], CORNERS[k][2]] : ['Square '+S.pos+': '+SQUARES[k][0], SQUARES[k][1]];
+    const say = home ? ['You’re home!','Stop at the front door. Everyone puts in their tokens and style cards. Build your walker together.'] : CORNERS[k] ? [CORNERS[k][1], CORNERS[k][2]] : ['Square '+S.pos+': '+SQUARES[k][0], SQUARES[k][1]];
     out.push(el('div',{className:'card gold',style:'text-align:left'},[el('h3',{textContent:say[0]}), el('p',{style:'margin:8px 0 0;font-size:18px;font-weight:400',textContent:say[1]})]));
     if(k==='teach') out.push(el('p',{className:'small',style:'font-weight:400',innerHTML:'Want to film it? <a href="https://the10s.blkoutuk.com" target="_blank" rel="noopener">Open the rehearsal stage</a>.'}));
     $('homeBuild').classList.toggle('hide',!home); $('undo').classList.remove('hide'); save(); renderHouse();
@@ -438,7 +438,7 @@ function renderWalker(){
     body.push(el('div',{className:'card gold ready'},[
       el('p',{className:'mono',style:'margin:0',textContent:W.name+' · '+W.category}),
       el('div',{className:'big',textContent:s.total}),
-      el('p',{className:'put',textContent:'That’s your walker’s score.'+(S.saved.length?' Best so far: '+Math.max(...S.saved.map(x=>x.readiness))+'.':'')}),
+      el('p',{className:'put',textContent:(s.total>=50?'Tens across the board!':s.total>=30?'Legendary.':s.total>=15?'Serving. 30 is Legendary.':'Cute. 15 is Serving, 30 is Legendary.')+(S.saved.length?' Best so far: '+Math.max(...S.saved.map(x=>x.readiness))+'.':'')}),
       el('div',{className:'sum'},[
         el('div',{},['Moves ', el('b',{textContent:s.moves})]),
         el('div',{},['Costume ', el('b',{textContent:s.costume})]),
@@ -447,7 +447,7 @@ function renderWalker(){
         el('div',{},['(', el('b',{textContent:s.moves+' + '+s.costume+' + '+s.story}), ') × '+s.mult+' = ', el('b',{textContent:s.total})]),
         el('div',{},['Tokens to pay in ', el('b',{textContent:s.cost})])
       ])]));
-    body.push(el('p',{className:'small',textContent:'Pay your tokens into the bowl and put the style cards back.'}));
+    body.push(el('p',{className:'small',textContent:'Pay your tokens into the bowl, put the style cards back, and strike the final pose together. Tens!'}));
     const cb=el('input',{type:'checkbox',checked:W.consent}); cb.addEventListener('change',()=>{ W.consent=cb.checked; keep(); });
     body.push(el('label',{className:'check'},[cb, el('span',{},[el('b',{textContent:'Yes, show this walker at the virtual ball.'}),' Unticked, it is never shown.'])]));
   }
