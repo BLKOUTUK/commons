@@ -124,7 +124,7 @@ input.codein{font-family:var(--mono);font-size:26px;letter-spacing:.35em;text-tr
 .award{text-align:left}.award .chips{margin-top:12px}.award .chip{font-weight:700}.award .chip em{font-style:normal;font-weight:900;color:var(--gold);margin-left:8px}.award .chip[aria-pressed=true] em{color:var(--obsidian)}
 footer#constellation-nav{margin-bottom:0}
 /* The 10s look: same as the printed board and cards (monday-kit/make.py). Black and white, Shrikhand, thick rounded edges, the drawn cast. */
-:root{--show:"Shrikhand",Georgia,serif}
+:root{--show:"Shrikhand",Georgia,serif}html{scroll-padding-top:84px}
 h1,h2,h3,.bigcode~h2,#hName{font-family:var(--show);font-weight:400;text-transform:none;letter-spacing:0;line-height:1.05}
 h3{font-size:24px}header h1 .tender{font-family:var(--show);font-style:normal;font-size:19px;color:#111;max-width:46%}
 nav{border-bottom:0}header{padding:0;background:none}header .wrap{position:relative;padding:14px 0 18px;min-height:132px}
@@ -141,7 +141,7 @@ input[type=text],textarea{background:#fff;color:#111}.lede,.housebadge{color:#11
 /* the square you landed on, drawn as it is on the board */
 .sq{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left}.sq p{grid-column:1/-1}.sq h3{font-size:28px}
 .sq .ic{font:700 38px/1 "Noto Emoji",sans-serif}.sq .ic.q{font:400 48px/1 var(--show)}
-.sq.teach,.sq.kiki{background:#111;color:#fff}.sq.heritage,.sq.gift{padding:12px;background:linear-gradient(#fff,#fff) content-box,radial-gradient(circle,#111 1.1px,transparent 1.3px) 0 0/9px 9px padding-box #fff}.sq.heritage>*,.sq.gift>*{padding:6px 10px;margin:0!important}
+.sq.teach,.sq.kiki{background:#111;color:#fff}.sq.heritage,.sq.gift{outline:3px dotted #111;outline-offset:-13px;padding:24px}
 
 </style>
 </head>
@@ -197,7 +197,7 @@ input[type=text],textarea{background:#fff;color:#111}.lede,.housebadge{color:#11
       <h3>Who’s playing?</h3>
       <p class="small" style="margin:8px 0 4px">Two to six of you, two tokens each to start. Names stay on this phone.</p>
       <ul class="picked purse" id="players"></ul>
-      <form id="addForm" class="addrow"><input type="text" id="newPlayer" maxlength="16" autocomplete="off" aria-label="Player’s name" placeholder="First name or nickname"><button class="btn" type="submit">Add</button></form>
+      <form id="addForm" class="addrow"><input type="text" id="newPlayer" maxlength="16" autocomplete="off" aria-label="Player’s name" placeholder="First name"><button class="btn" type="submit">Add</button></form>
       <p class="err hide" id="pErr" role="alert"></p>
       <p class="small hide" id="kitty" style="margin:12px 0 0"></p>
     </div>
