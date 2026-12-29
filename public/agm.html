@@ -6,7 +6,7 @@
 <title>BLKOUT's first AGM · Wed 25 November · come and shape membership</title>
 <meta name="description" content="BLKOUT's first Annual General Meeting, Wednesday 25 November 2026, 7pm, online. Members vote; everyone is welcome to join the conversation about what membership should mean before it opens on Joseph Beam Day.">
 <meta property="og:title" content="BLKOUT's first AGM · Wed 25 November, 7pm, online">
-<meta property="og:description" content="Twenty minutes of formal business, then an open conversation: what should joining BLKOUT mean? Membership opens on Joseph Beam Day, 28 December.">
+<meta property="og:description" content="Twenty minutes of formal business, then an open conversation: what should joining BLKOUT mean? Membership is now open.">
 <meta property="og:url" content="https://commons.blkoutuk.com/agm">
 <link rel="canonical" href="https://commons.blkoutuk.com/agm">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,8 @@ footer{margin:64px 0 0;border-top:1px solid var(--line);padding:26px 0 60px;text
   <div class="when"><span class="pill">Wednesday 25 November</span><span class="pill">7pm–8.30pm</span><span class="pill">Online</span></div>
 </header>
 
-<p>This is the first annual general meeting of BLKOUT as a co-operative, owned by its members. Membership opens to everyone on Joseph Beam Day, 28 December. Before it does, we want to hear from you: what should joining BLKOUT mean, and what do you want from it?</p>
+<p>This is the first annual general meeting of BLKOUT as a co-operative, owned by its members. It includes an open conversation: what should joining BLKOUT mean, and what do you want from it?</p>
+<p><strong>Membership is now open.</strong> <a href="/join">Join BLKOUT</a>.</p>
 <p>You don't need to be a member to come. Members vote on the formal business; everyone is welcome to take part in the conversation and to speak.</p>
 
 <h2>The <em>evening</em></h2>
@@ -77,7 +78,6 @@ footer{margin:64px 0 0;border-top:1px solid var(--line);padding:26px 0 60px;text
   </select>
   <label for="access">Anything that would help you take part? <span class="small">(optional: captions, a call beforehand, anything)</span></label>
   <textarea id="access"></textarea>
-  <div class="check"><input type="checkbox" id="joinnote"><label for="joinnote" style="margin:0;font-weight:400">Tell me when membership opens on 28 December</label></div>
   <p id="err" class="hide"></p>
   <button type="button" onclick="save()">Save my place</button>
   <p class="small" style="margin-top:18px">Want BLKOUT's monthly letter too? That's a separate choice: <a href="https://sendfox.com/form/3zpwee/1wj276" target="_blank" rel="noopener">sign up here</a>.</p>
@@ -103,11 +103,10 @@ async function save(){
   const name = document.getElementById('name').value.trim();
   const who = document.getElementById('who').value;
   const access = document.getElementById('access').value.trim();
-  const join = document.getElementById('joinnote').checked;
   const err = document.getElementById('err');
   err.classList.add('hide');
   if(!email || !email.includes('@')){ err.textContent='Please add a valid email.'; err.classList.remove('hide'); return; }
-  const notes = ['who: ' + who, join ? 'wants membership news' : '', access ? 'access: ' + access : ''].filter(Boolean).join(' | ');
+  const notes = ['who: ' + who, access ? 'access: ' + access : ''].filter(Boolean).join(' | ');
   try{
     const r = await fetch(SUPABASE_URL + '/rest/v1/event_interest', {
       method:'POST',
